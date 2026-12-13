@@ -45,6 +45,7 @@ import dev.nexus.client.module.impl.PotionEffectsHudModule;
 import dev.nexus.client.module.impl.AttackCooldownHudModule;
 import dev.nexus.client.module.impl.HeldItemsHudModule;
 import dev.nexus.client.module.impl.WorldInfoHudModule;
+import dev.nexus.client.module.impl.ChunkCoordinatesHudModule;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -73,6 +74,7 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new AttackCooldownHudModule());
         modules.register(new HeldItemsHudModule());
         modules.register(new WorldInfoHudModule());
+        modules.register(new ChunkCoordinatesHudModule());
         modules.register(new SprintModule());
         modules.register(new EdgeJumpModule());
         modules.register(new ParkourModule());
