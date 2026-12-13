@@ -17,7 +17,7 @@ public final class AdminTools {
             KeyMappingHelper.registerKeyMapping(
                     new KeyMapping(
                             "key.nexus.open_admin_tools",
-                            InputConstants.Type.KEYSYM,
+                            InputConstants.Type.KEYBOARD,
                             InputConstants.KEY_O,
                             CATEGORY
                     )
@@ -29,7 +29,7 @@ public final class AdminTools {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (OPEN_ADMIN_TOOLS.consumeClick()) {
                 if (client.player != null && client.getConnection() != null) {
-                    client.setScreen(new AdminToolsScreen());
+                    client.setScreenAndShow(new AdminToolsScreen());
                 }
             }
         });
