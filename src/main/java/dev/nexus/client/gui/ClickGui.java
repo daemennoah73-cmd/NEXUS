@@ -97,16 +97,6 @@ public final class ClickGui {
             return name.substring(0, 1) + name.substring(1).toLowerCase();
         }
 
-        @Override
-        public void render(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-            this.renderTransparentBackground(graphics);
-            int panelWidth = Math.min(520, this.width - 32);
-            int left = (this.width - panelWidth) / 2;
-            int top = Math.max(28, (this.height - 300) / 2);
-            graphics.drawString(this.font, "N E X U S", left, top - 18, 0xFFFFC857);
-            graphics.drawString(this.font, selected.name() + " MODULES", left, top + 62, 0xFFE6E6E6);
-            super.render(graphics, mouseX, mouseY, delta);
-        }
 
         @Override
         public boolean isPauseScreen() {
