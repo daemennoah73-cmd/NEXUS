@@ -13,7 +13,7 @@ public final class SpeedModule extends Module {
             if (!MovementMath.hasDirection(client)) return;
             Vec3 velocity = client.player.getDeltaMovement();
             double[] direction = MovementMath.direction(client);
-            double boost = client.player.onGround ? 0.13 : 0.055;
+            double boost = client.player.onGround() ? 0.13 : 0.055;
             client.player.setDeltaMovement(new Vec3(
                     velocity.x + direction[0] * boost,
                     velocity.y,
