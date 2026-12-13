@@ -37,6 +37,8 @@ import dev.nexus.client.module.impl.NoViewBobbingModule;
 import dev.nexus.client.module.impl.FovLockModule;
 import dev.nexus.client.module.impl.CoordinatesHudModule;
 import dev.nexus.client.module.impl.FpsCounterModule;
+import dev.nexus.client.module.impl.HealthHudModule;
+import dev.nexus.client.module.impl.SpeedHudModule;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,6 +59,8 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new FovLockModule());
         modules.register(new CoordinatesHudModule());
         modules.register(new FpsCounterModule());
+        modules.register(new HealthHudModule());
+        modules.register(new SpeedHudModule());
         modules.register(new SprintModule());
         modules.register(new EdgeJumpModule());
         modules.register(new ParkourModule());
