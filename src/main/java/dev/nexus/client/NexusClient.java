@@ -12,6 +12,16 @@ import dev.nexus.client.module.impl.DolphinModule;
 import dev.nexus.client.module.impl.NoFallModule;
 import dev.nexus.client.module.impl.HighJumpModule;
 import dev.nexus.client.module.impl.SprintModule;
+import dev.nexus.client.module.impl.EdgeJumpModule;
+import dev.nexus.client.module.impl.ParkourModule;
+import dev.nexus.client.module.impl.FastFallModule;
+import dev.nexus.client.module.impl.SwimSpeedModule;
+import dev.nexus.client.module.impl.ReverseStepModule;
+import dev.nexus.client.module.impl.BunnyHopModule;
+import dev.nexus.client.module.impl.StrafeModule;
+import dev.nexus.client.module.impl.AutoJumpModule;
+import dev.nexus.client.module.impl.CreativeFlightModule;
+import dev.nexus.client.module.impl.NoWebModule;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +37,16 @@ public final class NexusClient implements ClientModInitializer {
         modules = new ModuleRegistry();
         modules.register(new HudModule());
         modules.register(new SprintModule());
+        modules.register(new EdgeJumpModule());
+        modules.register(new ParkourModule());
+        modules.register(new FastFallModule());
+        modules.register(new SwimSpeedModule());
+        modules.register(new ReverseStepModule());
+        modules.register(new BunnyHopModule());
+        modules.register(new StrafeModule());
+        modules.register(new AutoJumpModule());
+        modules.register(new CreativeFlightModule());
+        modules.register(new NoWebModule());
         modules.register(new SpeedModule());
         modules.register(new FlightModule());
         modules.register(new LongJumpModule());
@@ -38,7 +58,7 @@ public final class NexusClient implements ClientModInitializer {
         ClickGui.initialize();
 
         LOGGER.info("NEXUS {} initialized ({} modules registered).",
-                "0.4.0", modules.all().size());
+                "0.5.0", modules.all().size());
     }
 
     public static ModuleRegistry modules() {
