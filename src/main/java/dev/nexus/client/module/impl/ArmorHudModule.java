@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 public final class ArmorHudModule extends Module {
@@ -31,9 +32,9 @@ public final class ArmorHudModule extends Module {
         y += 12;
 
         String[] slots = {"Helmet", "Chest", "Leggings", "Boots"};
-        int index = 0;
-        for (ItemStack stack : client.player.getArmorSlots()) {
-            if (index >= slots.length) break;
+        EquipmentSlot[] equipmentSlots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        for (int index = 0; index < equipmentSlots.length; index++) {
+            ItemStack stack = client.player.getItemBySlot(equipmentSlots[index]);
             String line;
             if (stack.isEmpty()) {
                 line = slots[index] + ": --";
@@ -46,7 +47,6 @@ public final class ArmorHudModule extends Module {
             }
             graphics.text(client.font, line, 8, y, 0xFFD8D8D8, true);
             y += 12;
-            index++;
         }
     }
 }
