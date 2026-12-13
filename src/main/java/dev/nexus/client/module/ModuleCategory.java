@@ -5,7 +5,7 @@ public enum ModuleCategory {
     MOVEMENT,
     PLAYER,
     WORLD,
-    RENDER,
+    VISUAL,
     EXPLOIT,
     MISC
 }
