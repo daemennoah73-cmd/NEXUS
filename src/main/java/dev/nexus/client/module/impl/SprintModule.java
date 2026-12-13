@@ -9,7 +9,7 @@ public final class SprintModule extends Module {
         super("Auto Sprint", "Automatically sprint while moving forward.", ModuleCategory.MOVEMENT);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (!isEnabled() || client.player == null || client.options == null) return;
-            if (client.options.keyUp.isDown() && client.player.hasEnoughFoodToSprint()) {
+            if (client.options.keyUp.isDown()) {
                 client.player.setSprinting(true);
             }
         });
