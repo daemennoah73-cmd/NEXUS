@@ -1,31 +1,42 @@
 # NEXUS
 
-NEXUS is a client-side Fabric mod project with a modular feature architecture and a custom Admin Tools panel.
+**NEXUS** is an actively developed, client-side Minecraft Fabric mod built around a modular ClickGUI, movement features, visual HUD tools, and client utilities.
+
+> Development is active. Features are added incrementally and are not all equally mature yet. Check the build workflow before installing the newest commit.
+
+[![Build NEXUS](https://github.com/daemennoah73-cmd/NEXUS/actions/workflows/build.yml/badge.svg)](https://github.com/daemennoah73-cmd/NEXUS/actions/workflows/build.yml)
 
 ## Target toolchain
 
-- Minecraft Java Edition: **26.4** (project target; verify release compatibility in CI)
+- Minecraft Java Edition: **26.4**
 - Fabric Loader: **0.20.1**
 - Fabric API: **0.169.3+26.4**
 - Fabric Loom: **1.19-SNAPSHOT**
 - Gradle: **9.8.0**
 - Java: **25**
 
+## Current development status
+
+The project has moved beyond the original **0.2.0 scaffold**. Current work includes:
+
+- **Modular client core:** module base class, categories, registry, and ClickGUI.
+- **Movement:** sprint, speed, flight, jumps, strafing, step and other movement experiments.
+- **Visual:** Fullbright, Zoom, FOV Lock, No View Bobbing, Coordinates HUD, FPS Counter, Health HUD, and Speed HUD.
+- **Player utilities:** client-side Admin Tools screen and command field.
+- **Build automation:** GitHub Actions compiles the mod and uploads a JAR artifact when a build succeeds.
+
+Some experimental modules are still being developed; a module appearing in the menu does not automatically mean every planned feature is complete.
+
 ## Build locally
 
 1. Install a Java 25 JDK and Gradle 9.8.0.
-2. Run `gradle build`.
-3. Find the mod JAR in `build/libs/`.
+2. Clone this repository.
+3. Run `gradle build`.
+4. Find the mod JAR in `build/libs/`.
 
-## Current milestone: 0.2.0
+## Get build artifacts
 
-- Fabric client entrypoint
-- Module base class, categories and registry
-- Initial HUD module registration
-- Admin Tools screen, opened with **O**
-- Quick buttons for gamemode, time, weather, effects, spawn and save
-- Custom command field
-- GitHub Actions build workflow
+Open [GitHub Actions](https://github.com/daemennoah73-cmd/NEXUS/actions), select a **successful** build, and download its `nexus-...` artifact. The newest commit may still be building or may fail, so use an artifact only after its workflow run succeeds.
 
 ## Admin Tools permissions
 
@@ -33,7 +44,7 @@ Admin Tools sends ordinary commands as the local player. It does not grant opera
 
 ## Updates
 
-GitHub Actions builds the mod artifact when code is pushed. This avoids repeatedly downloading source ZIP files. It does not silently replace a running Minecraft mod; automatic installation requires a separate updater/launcher with confirmation and rollback.
+NEXUS is updated through commits to this repository. GitHub Actions builds the mod artifact; it does not silently replace a running Minecraft mod. Automatic installation would require a separate updater or launcher with confirmation and rollback.
 
 ## Project structure
 
@@ -41,18 +52,21 @@ GitHub Actions builds the mod artifact when code is pushed. This avoids repeated
 src/main/java/dev/nexus/client/
   NexusClient.java
   admin/
-    AdminTools.java
-    AdminToolsScreen.java
+  gui/
   module/
     Module.java
     ModuleCategory.java
     ModuleRegistry.java
-    impl/HudModule.java
+    impl/
 src/main/resources/
   fabric.mod.json
-  assets/nexus/lang/en_us.json
+  assets/nexus/
 .github/workflows/
   build.yml
 ```
 
-**Build status:** initial scaffold; compatibility and compilation still need to be verified against the target Minecraft/Fabric toolchain.
+## Roadmap
+
+The next development areas include richer combat and world tools, entity and storage visuals, configurable module settings, keybind management, and persistent profiles. These will be marked complete only when implemented and tested.
+
+**Build status:** see the live [GitHub Actions workflow](https://github.com/daemennoah73-cmd/NEXUS/actions).
