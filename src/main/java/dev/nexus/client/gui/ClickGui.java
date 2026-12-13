@@ -77,7 +77,7 @@ public final class ClickGui {
                 categoryY += 29;
             }
 
-            List<Module> modules = NexusClient.modules().inCategory(selected);
+            List<Module> modules = new ArrayList<>(NexusClient.modules().inCategory(selected));
             int pageCount = Math.max(1, (modules.size() + pageSize - 1) / pageSize);
             page = Math.max(0, Math.min(page, pageCount - 1));
 
