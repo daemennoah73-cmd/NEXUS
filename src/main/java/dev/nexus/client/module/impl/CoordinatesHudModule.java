@@ -8,8 +8,11 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 public final class CoordinatesHudModule extends Module {
+    private static CoordinatesHudModule instance;
+
     public CoordinatesHudModule() {
         super("Coordinates", "Displays your current XYZ position and facing direction.", ModuleCategory.VISUAL);
+        instance = this;
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath("nexus", "coordinates_hud"),
                 CoordinatesHudModule::render
@@ -18,7 +21,7 @@ public final class CoordinatesHudModule extends Module {
 
     private static void render(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker deltaTracker) {
         Minecraft client = Minecraft.getInstance();
-        if (!NexusClientAccess.isEnabled("Coordinates") || client.player == null || client.gui.hud.isHidden()) {
+        if (instance == null || !instance.isEnabled() || client.player == null || client.gui.hud.isHidden()) {
             return;
         }
 
