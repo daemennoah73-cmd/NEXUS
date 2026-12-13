@@ -35,7 +35,7 @@ public final class EntityEspModule extends Module {
             int color = entity instanceof Player ? 0xFF40CFFF
                     : entity instanceof Monster ? 0xFFFF5555
                     : 0xFF55DD88;
-            Gizmos.cuboid(entity.getBoundingBox().inflate(0.025), GizmoStyle.stroked(color));
+            Gizmos.cuboid(entity.getBoundingBox().inflate(0.025), GizmoStyle.stroke(color));
         }
     }
 }
