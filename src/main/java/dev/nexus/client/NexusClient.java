@@ -31,6 +31,8 @@ import dev.nexus.client.module.impl.AntiKnockbackModule;
 import dev.nexus.client.module.impl.BoatFlyModule;
 import dev.nexus.client.module.impl.EntityFlyModule;
 import dev.nexus.client.module.impl.NoSlowModule;
+import dev.nexus.client.module.impl.FullbrightModule;
+import dev.nexus.client.module.impl.ZoomModule;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,6 +47,8 @@ public final class NexusClient implements ClientModInitializer {
     public void onInitializeClient() {
         modules = new ModuleRegistry();
         modules.register(new HudModule());
+        modules.register(new FullbrightModule());
+        modules.register(new ZoomModule());
         modules.register(new SprintModule());
         modules.register(new EdgeJumpModule());
         modules.register(new ParkourModule());
