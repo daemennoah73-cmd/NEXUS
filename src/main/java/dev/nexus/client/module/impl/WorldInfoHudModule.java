@@ -26,13 +26,13 @@ public final class WorldInfoHudModule extends Module {
             return;
         }
 
-        long dayTime = client.level.getDayTime();
+        long dayTime = client.level.getLevelData().getDayTime();
         long timeOfDay = Math.floorMod(dayTime, 24000L);
         int hours = (int) ((timeOfDay / 1000L + 6L) % 24L);
         int minutes = (int) (timeOfDay % 1000L * 60L / 1000L);
         long day = Math.floorDiv(dayTime, 24000L) + 1L;
 
-        String dimension = client.level.dimension().location().toString();
+        String dimension = client.level.dimension().toString();
         int width = client.getWindow().getGuiScaledWidth();
         String dimensionLine = "Dimension: " + dimension;
         String dayLine = String.format("Day %d  ·  %02d:%02d", day, hours, minutes);
