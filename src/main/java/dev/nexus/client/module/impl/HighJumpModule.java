@@ -13,7 +13,7 @@ public final class HighJumpModule extends Module {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (!isEnabled() || client.player == null || client.options == null) return;
             boolean jumpDown = client.options.keyJump.isDown();
-            if (jumpDown && !jumpWasDown && client.player.onGround) {
+            if (jumpDown && !jumpWasDown && client.player.onGround()) {
                 client.player.setDeltaMovement(client.player.getDeltaMovement().x, 0.72, client.player.getDeltaMovement().z);
                 Vec3 velocity = client.player.getDeltaMovement();
                 client.player.setDeltaMovement(velocity.x, Math.max(velocity.y, 0.72), velocity.z);
