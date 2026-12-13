@@ -8,14 +8,14 @@ public final class FovLockModule extends Module {
     private Integer previousFov;
 
     public FovLockModule() {
-        super("FOV Lock", "Keeps your field of view at 90 while enabled.", ModuleCategory.VISUAL);
+        super("FOV Lock", "Keeps your field of view at 90 while enabled; Zoom takes priority while held.", ModuleCategory.VISUAL);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.options == null) return;
             if (isEnabled()) {
                 if (previousFov == null) previousFov = client.options.fov().get();
-                client.options.fov().set(90);
+                if (!ZoomModule.isZoomKeyDown()) client.options.fov().set(90);
             } else if (previousFov != null) {
-                client.options.fov().set(previousFov);
+                if (!ZoomModule.isZoomKeyDown()) client.options.fov().set(previousFov);
                 previousFov = null;
             }
         });

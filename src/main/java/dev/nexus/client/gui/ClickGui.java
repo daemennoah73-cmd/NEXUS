@@ -2,19 +2,24 @@ package dev.nexus.client.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.nexus.client.NexusClient;
+import dev.nexus.client.admin.AdminToolsScreen;
 import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 public final class ClickGui {
     private static final KeyMapping.Category CATEGORY =
@@ -35,13 +40,23 @@ public final class ClickGui {
     }
 
     private static final class ClickGuiScreen extends Screen {
-        private static final int SIDEBAR_WIDTH = 112;
-        private static final int PANEL_MARGIN = 24;
-        private static final int MODULE_ROW_HEIGHT = 30;
+        private static final int SIDEBAR_WIDTH = 154;
+        private static final int CARD_HEIGHT = 46;
+        private static final int CARD_GAP = 8;
 
         private ModuleCategory selected = ModuleCategory.MOVEMENT;
         private int page;
-        private final List<Button> moduleButtons = new ArrayList<>();
+        private int panelLeft;
+        private int panelTop;
+        private int panelWidth;
+        private int panelHeight;
+        private int contentLeft;
+        private int contentWidth;
+        private int contentTop;
+        private int footerY;
+        private int rowsPerPage;
+        private int columns;
+        private int pageCount;
 
         private ClickGuiScreen() {
             super(Component.literal("NEXUS // CONTROL CENTER"));
@@ -49,83 +64,130 @@ public final class ClickGui {
 
         @Override
         protected void init() {
-            moduleButtons.clear();
-            int panelWidth = Math.min(760, this.width - PANEL_MARGIN * 2);
-            int left = (this.width - panelWidth) / 2;
-            int top = 28;
-            int bottom = this.height - 44;
-            int contentLeft = left + SIDEBAR_WIDTH + 12;
-            int contentWidth = panelWidth - SIDEBAR_WIDTH - 12;
-            int availableHeight = Math.max(MODULE_ROW_HEIGHT, bottom - top - 92);
-            int rowsPerPage = Math.max(1, availableHeight / MODULE_ROW_HEIGHT);
-            int columns = contentWidth >= 390 ? 2 : 1;
-            int pageSize = rowsPerPage * columns;
+            clearWidgets();
+            int safeWidth = Math.max(280, this.width - 32);
+            int safeHeight = Math.max(220, this.height - 32);
+            panelWidth = Math.min(920, safeWidth);
+            panelHeight = Math.min(640, safeHeight);
+            panelLeft = (this.width - panelWidth) / 2;
+            panelTop = (this.height - panelHeight) / 2;
 
-            addRenderableWidget(Button.builder(
-                    Component.literal("NEXUS  //  CONTROL CENTER"),
-                    button -> {}).bounds(left, top - 22, panelWidth, 20).build());
+            int sidebar = Math.min(SIDEBAR_WIDTH, Math.max(100, panelWidth / 3));
+            contentLeft = panelLeft + sidebar + 24;
+            contentWidth = Math.max(100, panelWidth - sidebar - 42);
+            contentTop = panelTop + 88;
+            footerY = panelTop + panelHeight - 38;
+            columns = contentWidth >= 500 ? 2 : 1;
+            rowsPerPage = Math.max(1, (footerY - contentTop - 14) / (CARD_HEIGHT + CARD_GAP));
 
-            int categoryY = top + 2;
+            int categoryY = panelTop + 66;
             for (ModuleCategory category : ModuleCategory.values()) {
                 int count = NexusClient.modules().inCategory(category).size();
-                String label = (category == selected ? "▶ " : "") + shortName(category) + "  ·  " + count;
-                addRenderableWidget(Button.builder(Component.literal(label), button -> {
-                    selected = category;
-                    page = 0;
-                    rebuildWidgets();
-                }).bounds(left, categoryY, SIDEBAR_WIDTH, 24).build());
-                categoryY += 29;
+                addRenderableWidget(new NexusButton(
+                        panelLeft + 14, categoryY, sidebar - 28, 27,
+                        shortName(category), String.valueOf(count),
+                        () -> selected == category,
+                        () -> {
+                            selected = category;
+                            page = 0;
+                            rebuildWidgets();
+                        },
+                        0xFF7C8CFF, false, false
+                ));
+                categoryY += 33;
             }
 
             List<Module> modules = new ArrayList<>(NexusClient.modules().inCategory(selected));
-            int pageCount = Math.max(1, (modules.size() + pageSize - 1) / pageSize);
+            int pageSize = Math.max(1, rowsPerPage * columns);
+            pageCount = Math.max(1, (modules.size() + pageSize - 1) / pageSize);
             page = Math.max(0, Math.min(page, pageCount - 1));
-
-            addRenderableWidget(Button.builder(
-                    Component.literal(shortName(selected).toUpperCase() + "  /  MODULES"),
-                    button -> {}).bounds(contentLeft, top + 2, contentWidth, 22).build());
 
             int start = page * pageSize;
             int end = Math.min(modules.size(), start + pageSize);
-            int colWidth = columns == 2 ? (contentWidth - 8) / 2 : contentWidth;
+            int cardWidth = Math.max(88, (contentWidth - (columns - 1) * 12) / columns);
             for (int index = start; index < end; index++) {
                 Module module = modules.get(index);
                 int local = index - start;
-                int col = local / rowsPerPage;
-                int row = local % rowsPerPage;
-                int x = contentLeft + col * (colWidth + 8);
-                int y = top + 32 + row * MODULE_ROW_HEIGHT;
-                Button button = Button.builder(moduleLabel(module), b -> {
-                    module.toggle();
-                    b.setMessage(moduleLabel(module));
-                }).bounds(x, y, colWidth, 24).build();
-                moduleButtons.add(button);
-                addRenderableWidget(button);
+                int col = local % columns;
+                int row = local / columns;
+                int x = contentLeft + col * (cardWidth + 12);
+                int y = contentTop + row * (CARD_HEIGHT + CARD_GAP);
+                int accent = module.category() == ModuleCategory.VISUAL ? 0xFF63B8FF
+                        : module.category() == ModuleCategory.COMBAT ? 0xFFFF7777
+                        : module.category() == ModuleCategory.MOVEMENT ? 0xFF8C9EFF
+                        : 0xFF6ED6B2;
+                addRenderableWidget(new NexusButton(
+                        x, y, cardWidth, CARD_HEIGHT,
+                        module.name(), module.description(),
+                        module::isEnabled, module::toggle, accent, true, true
+                ));
             }
 
-            int footerY = this.height - 36;
-            addRenderableWidget(Button.builder(Component.literal("ADMIN TOOLS"),
-                    b -> Minecraft.getInstance().setScreenAndShow(new dev.nexus.client.admin.AdminToolsScreen()))
-                    .bounds(left, footerY, 112, 22).build());
+            addRenderableWidget(new NexusButton(panelLeft + 14, footerY, sidebar - 28, 26,
+                    "ADMIN TOOLS", "", () -> false,
+                    () -> Minecraft.getInstance().setScreenAndShow(new AdminToolsScreen()),
+                    0xFF66CDAA, false, false));
 
-            int navWidth = 72;
-            int navX = contentLeft;
-            addRenderableWidget(Button.builder(Component.literal("PREV"), b -> {
-                if (page > 0) page--;
-                rebuildWidgets();
-            }).bounds(navX, footerY, navWidth, 22).build());
-            addRenderableWidget(Button.builder(Component.literal((page + 1) + " / " + pageCount),
-                    b -> {}).bounds(navX + navWidth + 4, footerY, 76, 22).build());
-            addRenderableWidget(Button.builder(Component.literal("NEXT"), b -> {
-                if (page + 1 < pageCount) page++;
-                rebuildWidgets();
-            }).bounds(navX + navWidth + 84, footerY, navWidth, 22).build());
-            addRenderableWidget(Button.builder(Component.literal("CLOSE  [ESC]"), b -> onClose())
-                    .bounds(left + panelWidth - 112, footerY, 112, 22).build());
+            int navWidth = 62;
+            int pageWidth = 70;
+            int navGap = 6;
+            int closeWidth = 82;
+            int closeX = panelLeft + panelWidth - closeWidth - 14;
+            int nextX = closeX - navGap - navWidth;
+            int pageX = nextX - navGap - pageWidth;
+            int prevX = pageX - navGap - navWidth;
+            addRenderableWidget(new NexusButton(prevX, footerY, navWidth, 26,
+                    "PREV", "", () -> page > 0,
+                    () -> { if (page > 0) { page--; rebuildWidgets(); } },
+                    0xFF7C8CFF, false, false));
+            addRenderableWidget(new NexusButton(pageX, footerY, pageWidth, 26,
+                    (page + 1) + " / " + pageCount, "", () -> false, () -> {},
+                    0xFF7C8CFF, false, false));
+            addRenderableWidget(new NexusButton(nextX, footerY, navWidth, 26,
+                    "NEXT", "", () -> page + 1 < pageCount,
+                    () -> { if (page + 1 < pageCount) { page++; rebuildWidgets(); } },
+                    0xFF7C8CFF, false, false));
+            addRenderableWidget(new NexusButton(closeX, footerY, closeWidth, 26,
+                    "CLOSE", "ESC", () -> false, this::onClose,
+                    0xFFFF8B8B, false, false));
         }
 
-        private static Component moduleLabel(Module module) {
-            return Component.literal((module.isEnabled() ? "●  " : "○  ") + module.name());
+        @Override
+        public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+            graphics.fillGradient(0, 0, width, height, 0xEF080D17, 0xF70D1422);
+            graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, 0xF20D1523);
+            graphics.outline(panelLeft, panelTop, panelWidth, panelHeight, 0xFF35465F);
+            graphics.fillGradient(panelLeft + 1, panelTop + 1,
+                    panelLeft + panelWidth - 1, panelTop + 58, 0xFF1B2A43, 0xFF111C2D);
+            graphics.fill(panelLeft + 16, panelTop + 17, panelLeft + 20, panelTop + 43, 0xFF7C8CFF);
+            graphics.text(font, "NEXUS", panelLeft + 30, panelTop + 15, 0xFFF4F7FF, true);
+            graphics.text(font, "CLIENT CONTROL  /  MODULE DECK", panelLeft + 30, panelTop + 32, 0xFF9EACC4, true);
+            String live = "LIVE  ·  " + NexusClient.modules().all().size() + " MODULES";
+            graphics.text(font, live, panelLeft + panelWidth - font.width(live) - 18,
+                    panelTop + 24, 0xFF8DE0C1, true);
+
+            int sidebar = contentLeft - panelLeft - 24;
+            graphics.fill(panelLeft + 1, panelTop + 59, panelLeft + sidebar,
+                    panelTop + panelHeight - 1, 0x9C101A2A);
+            graphics.fill(panelLeft + sidebar, panelTop + 59,
+                    panelLeft + sidebar + 1, panelTop + panelHeight - 1, 0xFF2A3A51);
+            graphics.text(font, "CATEGORIES", panelLeft + 16, panelTop + 48, 0xFF8797B0, true);
+
+            String heading = shortName(selected).toUpperCase() + "  /  MODULES";
+            graphics.text(font, heading, contentLeft, panelTop + 65, 0xFFEAF0FC, true);
+            int count = NexusClient.modules().inCategory(selected).size();
+            String subheading = count + " modules  ·  click a card to toggle";
+            graphics.text(font, subheading, contentLeft, panelTop + 77, 0xFF8F9FB8, true);
+            graphics.horizontalLine(contentLeft, panelTop + 84,
+                    contentLeft + contentWidth, 0xFF2D3C53);
+
+            graphics.horizontalLine(panelLeft + 14, footerY - 8,
+                    panelLeft + panelWidth - 14, 0xFF2B3A50);
+            graphics.text(font, "G  OPEN/CLOSE     ESC  CLOSE",
+                    panelLeft + 16, footerY - 19, 0xFF74849C, true);
+            graphics.text(font, "NEXUS  /  26.4",
+                    panelLeft + panelWidth - font.width("NEXUS  /  26.4") - 18,
+                    footerY - 19, 0xFF74849C, true);
         }
 
         private static String shortName(ModuleCategory category) {
@@ -136,6 +198,101 @@ public final class ClickGui {
         @Override
         public boolean isPauseScreen() {
             return false;
+        }
+    }
+
+    private static final class NexusButton extends AbstractWidget {
+        private final String label;
+        private final String hint;
+        private final BooleanSupplier active;
+        private final Runnable action;
+        private final int accent;
+        private final boolean moduleCard;
+        private final boolean showStatePill;
+        private float hover;
+
+        private NexusButton(int x, int y, int width, int height, String label, String hint,
+                            BooleanSupplier active, Runnable action, int accent,
+                            boolean moduleCard, boolean showStatePill) {
+            super(x, y, width, height, Component.literal(label));
+            this.label = label;
+            this.hint = hint;
+            this.active = active;
+            this.action = action;
+            this.accent = accent;
+            this.moduleCard = moduleCard;
+            this.showStatePill = showStatePill;
+        }
+
+        @Override
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+            boolean selected = active.getAsBoolean();
+            float target = isHovered() ? 1.0F : 0.0F;
+            hover += (target - hover) * 0.28F;
+            int base = selected ? 0xD91B2C40 : 0xC9141E2D;
+            int hovered = selected ? 0xED263B54 : 0xDD202D40;
+            int background = blend(base, hovered, hover);
+            graphics.fill(getX(), getY(), getX() + width, getY() + height, background);
+            graphics.fill(getX(), getY(), getX() + 3, getY() + height,
+                    selected ? accent : 0xFF2B3A50);
+            graphics.outline(getX(), getY(), width, height,
+                    selected ? (0xAA000000 | (accent & 0x00FFFFFF)) : 0x70495B74);
+
+            var font = Minecraft.getInstance().font;
+            if (moduleCard) {
+                graphics.text(font, label, getX() + 11, getY() + 7, 0xFFF0F4FC, true);
+                String detail = trim(font, hint, Math.max(20, width - 68));
+                graphics.text(font, detail, getX() + 11, getY() + 25, 0xFF95A4BA, true);
+                if (showStatePill) {
+                    String state = selected ? "ON" : "OFF";
+                    int pillWidth = 34;
+                    int pillX = getX() + width - pillWidth - 9;
+                    int pillColor = selected ? 0xFF164C40 : 0xFF2A3548;
+                    graphics.fill(pillX, getY() + 12, pillX + pillWidth, getY() + 31, pillColor);
+                    graphics.outline(pillX, getY() + 12, pillWidth, 19,
+                            selected ? 0xFF43B99B : 0xFF43536C);
+                    graphics.text(font, state,
+                            pillX + (pillWidth - font.width(state)) / 2,
+                            getY() + 18, selected ? 0xFFB8F4E4 : 0xFFAFBED3, true);
+                }
+            } else {
+                int textY = getY() + (height - font.lineHeight) / 2;
+                graphics.text(font, label, getX() + 10, textY,
+                        selected ? 0xFFF4F7FF : 0xFFD8E0ED, true);
+                if (hint != null && !hint.isEmpty()) {
+                    graphics.text(font, hint,
+                            getX() + width - font.width(hint) - 9,
+                            textY, 0xFF8FA1BA, true);
+                }
+            }
+        }
+
+        @Override
+        public void onClick(MouseButtonEvent event, boolean doubleClick) {
+            action.run();
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput builder) {
+            // The visible label is also exposed through the widget's component.
+        }
+
+        private static String trim(net.minecraft.client.gui.Font font, String text, int maxWidth) {
+            if (font.width(text) <= maxWidth) return text;
+            String shortened = text;
+            while (shortened.length() > 3 && font.width(shortened + "...") > maxWidth) {
+                shortened = shortened.substring(0, shortened.length() - 1);
+            }
+            return shortened + "...";
+        }
+
+        private static int blend(int from, int to, float amount) {
+            float t = Math.max(0.0F, Math.min(1.0F, amount));
+            int a = (int) (((from >>> 24) & 255) + ((((to >>> 24) & 255) - ((from >>> 24) & 255)) * t));
+            int r = (int) (((from >>> 16) & 255) + ((((to >>> 16) & 255) - ((from >>> 16) & 255)) * t));
+            int g = (int) (((from >>> 8) & 255) + ((((to >>> 8) & 255) - ((from >>> 8) & 255)) * t));
+            int b = (int) ((from & 255) + (((to & 255) - (from & 255)) * t));
+            return (a << 24) | (r << 16) | (g << 8) | b;
         }
     }
 }

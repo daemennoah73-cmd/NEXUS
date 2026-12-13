@@ -9,6 +9,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 
 public final class ZoomModule extends Module {
+    private static ZoomModule instance;
     private static final KeyMapping.Category CATEGORY =
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath("nexus", "visual"));
     private static final KeyMapping ZOOM_KEY = KeyMappingHelper.registerKeyMapping(
@@ -19,6 +20,7 @@ public final class ZoomModule extends Module {
 
     public ZoomModule() {
         super("Zoom", "Hold C to zoom in; restores your previous field of view when released.", ModuleCategory.VISUAL);
+        instance = this;
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.options == null) return;
             if (isEnabled() && ZOOM_KEY.isDown()) {
@@ -29,6 +31,10 @@ public final class ZoomModule extends Module {
                 previousFov = null;
             }
         });
+    }
+
+    public static boolean isZoomKeyDown() {
+        return instance != null && instance.isEnabled() && ZOOM_KEY.isDown();
     }
 
     @Override

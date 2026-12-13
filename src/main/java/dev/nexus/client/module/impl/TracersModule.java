@@ -6,15 +6,16 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 
 public final class TracersModule extends Module {
     private static TracersModule instance;
-    private static final double MAX_DISTANCE_SQUARED = 64.0 * 64.0;
+    private static final double MAX_DISTANCE_SQUARED = 48.0 * 48.0;
 
     public TracersModule() {
-        super("Tracers", "Draws lines from your view to nearby players and mobs.", ModuleCategory.VISUAL);
+        super("Tracers", "Draws bright, see-through lines from your eye position to nearby living entities.", ModuleCategory.VISUAL);
         instance = this;
         LevelRenderEvents.BEFORE_GIZMOS.register(context -> render());
     }
@@ -27,16 +28,16 @@ public final class TracersModule extends Module {
 
         var start = client.player.getEyePosition();
         for (Entity entity : client.level.entitiesForRendering()) {
-            if (entity == client.player || entity.isRemoved()
+            if (!(entity instanceof LivingEntity) || entity == client.player || entity.isRemoved()
                     || client.player.distanceToSqr(entity) > MAX_DISTANCE_SQUARED) {
                 continue;
             }
 
-            int color = entity instanceof Player ? 0xFF40CFFF
-                    : entity instanceof Monster ? 0xFFFF5555
-                    : 0xFF55DD88;
+            int color = entity instanceof Player ? 0xFF45C8FF
+                    : entity instanceof Monster ? 0xFFFF626E
+                    : 0xFF67DDA8;
             var end = entity.position().add(0.0, entity.getBbHeight() * 0.5, 0.0);
-            Gizmos.line(start, end, color);
+            Gizmos.line(start, end, color, 2.0F).setAlwaysOnTop();
         }
     }
 }

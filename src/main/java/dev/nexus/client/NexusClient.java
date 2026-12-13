@@ -21,7 +21,6 @@ import dev.nexus.client.module.impl.BunnyHopModule;
 import dev.nexus.client.module.impl.StrafeModule;
 import dev.nexus.client.module.impl.AutoJumpModule;
 import dev.nexus.client.module.impl.CreativeFlightModule;
-import dev.nexus.client.module.impl.NoWebModule;
 import dev.nexus.client.module.impl.StepModule;
 import dev.nexus.client.module.impl.ElytraBoostModule;
 import dev.nexus.client.module.impl.WaterWalkModule;
@@ -93,7 +92,6 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new StrafeModule());
         modules.register(new AutoJumpModule());
         modules.register(new CreativeFlightModule());
-        modules.register(new NoWebModule());
         modules.register(new StepModule());
         modules.register(new ElytraBoostModule());
         modules.register(new WaterWalkModule());

@@ -25,7 +25,7 @@ The project has moved beyond the original **0.2.0 scaffold**. Current work inclu
 - **Player utilities:** client-side Admin Tools screen and command field.
 - **Build automation:** GitHub Actions compiles the mod and uploads a JAR artifact when a build succeeds.
 
-Some experimental modules are still being developed; a module appearing in the menu does not automatically mean every planned feature is complete.
+Some movement experiments are still being developed. The unfinished No Web toggle has been removed from the menu until its collision behavior is implemented. A successful build confirms compilation, not in-game compatibility with every server, shader pack, or mod.
 
 ## Build locally
 
