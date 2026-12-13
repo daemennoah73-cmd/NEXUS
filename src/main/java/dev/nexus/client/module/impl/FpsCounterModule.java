@@ -19,7 +19,7 @@ public final class FpsCounterModule extends Module {
         );
     }
 
-    private static void render(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker deltaTracker) {
+    private static void render(GuiGraphicsExtractor graphics) {
         Minecraft client = Minecraft.getInstance();
         if (instance == null || !instance.isEnabled() || client.player == null || client.gui.hud.isHidden()) {
             return;
