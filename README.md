@@ -19,9 +19,9 @@
 
 The project has moved beyond the original **0.2.0 scaffold**. Current work includes:
 
-- **Modular client core:** module base class, categories, registry, and ClickGUI.
+- **Modular client core:** module base class, categories, registry, and an upgraded ClickGUI with a category sidebar, module counts, and paging for large categories.
 - **Movement:** sprint, speed, flight, jumps, strafing, step and other movement experiments.
-- **Visual:** Fullbright, Zoom, FOV Lock, No View Bobbing, Coordinates HUD, FPS Counter, Health HUD, and Speed HUD.
+- **Visual:** Fullbright, Zoom, FOV Lock, No View Bobbing, Coordinates HUD, FPS Counter, Health HUD, Speed HUD, Armor HUD, Item Durability HUD, Held Items HUD, Potion Effects HUD, and Attack Cooldown HUD.
 - **Player utilities:** client-side Admin Tools screen and command field.
 - **Build automation:** GitHub Actions compiles the mod and uploads a JAR artifact when a build succeeds.
 
