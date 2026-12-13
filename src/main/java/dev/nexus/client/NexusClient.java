@@ -39,6 +39,7 @@ import dev.nexus.client.module.impl.CoordinatesHudModule;
 import dev.nexus.client.module.impl.FpsCounterModule;
 import dev.nexus.client.module.impl.HealthHudModule;
 import dev.nexus.client.module.impl.SpeedHudModule;
+import dev.nexus.client.module.impl.ArmorHudModule;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -61,6 +62,7 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new FpsCounterModule());
         modules.register(new HealthHudModule());
         modules.register(new SpeedHudModule());
+        modules.register(new ArmorHudModule());
         modules.register(new SprintModule());
         modules.register(new EdgeJumpModule());
         modules.register(new ParkourModule());
