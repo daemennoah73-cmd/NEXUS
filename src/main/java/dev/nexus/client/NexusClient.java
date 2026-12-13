@@ -1,0 +1,32 @@
+package dev.nexus.client;
+
+import dev.nexus.client.admin.AdminTools;
+import dev.nexus.client.module.ModuleRegistry;
+import dev.nexus.client.module.impl.HudModule;
+import net.fabricmc.api.ClientModInitializer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public final class NexusClient implements ClientModInitializer {
+    public static final String MOD_ID = "nexus";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    private static ModuleRegistry modules;
+
+    @Override
+    public void onInitializeClient() {
+        modules = new ModuleRegistry();
+        modules.register(new HudModule());
+        AdminTools.initialize();
+
+        LOGGER.info("NEXUS {} initialized ({} modules registered).",
+                "0.2.0", modules.all().size());
+    }
+
+    public static ModuleRegistry modules() {
+        if (modules == null) {
+            throw new IllegalStateException("NEXUS has not initialized yet.");
+        }
+        return modules;
+    }
+}
