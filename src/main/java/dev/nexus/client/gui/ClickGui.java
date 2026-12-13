@@ -18,7 +18,7 @@ import java.util.List;
 
 public final class ClickGui {
     private static final KeyMapping.Category CATEGORY =
-            KeyMapping.Category.register(Identifier.fromNamespaceAndPath("nexus", "general"));
+            KeyMapping.Category.register(Identifier.fromNamespaceAndPath("nexus", "clickgui"));
 
     private static final KeyMapping OPEN_GUI = KeyMappingHelper.registerKeyMapping(
             new KeyMapping("key.nexus.open_click_gui", InputConstants.Type.KEYBOARD,
