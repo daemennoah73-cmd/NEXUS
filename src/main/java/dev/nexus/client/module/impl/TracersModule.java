@@ -4,7 +4,7 @@ import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.debug.gizmo.GizmoDrawing;
+import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -36,7 +36,7 @@ public final class TracersModule extends Module {
                     : entity instanceof Monster ? 0xFFFF5555
                     : 0xFF55DD88;
             var end = entity.position().add(0.0, entity.getBbHeight() * 0.5, 0.0);
-            GizmoDrawing.line(start, end, color);
+            Gizmos.line(start, end, color);
         }
     }
 }

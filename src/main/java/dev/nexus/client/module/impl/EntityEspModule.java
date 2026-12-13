@@ -4,8 +4,8 @@ import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.DrawStyle;
-import net.minecraft.world.debug.gizmo.GizmoDrawing;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -35,7 +35,7 @@ public final class EntityEspModule extends Module {
             int color = entity instanceof Player ? 0xFF40CFFF
                     : entity instanceof Monster ? 0xFFFF5555
                     : 0xFF55DD88;
-            GizmoDrawing.box(entity.getBoundingBox().inflate(0.025), DrawStyle.stroked(color));
+            Gizmos.cuboid(entity.getBoundingBox().inflate(0.025), GizmoStyle.stroked(color));
         }
     }
 }
