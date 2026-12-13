@@ -13,7 +13,7 @@ public final class LongJumpModule extends Module {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (!isEnabled() || client.player == null || client.options == null) return;
             boolean jumpDown = client.options.keyJump.isDown();
-            if (jumpDown && !jumpWasDown && client.player.onGround()
+            if (jumpDown && !jumpWasDown && client.player.onGround
                     && MovementMath.hasDirection(client)) {
                 double[] direction = MovementMath.direction(client);
                 Vec3 velocity = client.player.getDeltaMovement();
