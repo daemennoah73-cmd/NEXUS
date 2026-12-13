@@ -41,6 +41,7 @@ import dev.nexus.client.module.impl.HealthHudModule;
 import dev.nexus.client.module.impl.SpeedHudModule;
 import dev.nexus.client.module.impl.ArmorHudModule;
 import dev.nexus.client.module.impl.ItemDurabilityHudModule;
+import dev.nexus.client.module.impl.PotionEffectsHudModule;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,6 +66,7 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new SpeedHudModule());
         modules.register(new ArmorHudModule());
         modules.register(new ItemDurabilityHudModule());
+        modules.register(new PotionEffectsHudModule());
         modules.register(new SprintModule());
         modules.register(new EdgeJumpModule());
         modules.register(new ParkourModule());
