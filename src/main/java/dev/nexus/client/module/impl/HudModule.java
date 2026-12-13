@@ -5,6 +5,6 @@ import dev.nexus.client.module.ModuleCategory;
 
 public final class HudModule extends Module {
     public HudModule() {
-        super("HUD", "Master switch for the NEXUS on-screen interface.", ModuleCategory.RENDER);
+        super("HUD", "Master switch for the NEXUS on-screen interface.", ModuleCategory.VISUAL);
     }
 }
