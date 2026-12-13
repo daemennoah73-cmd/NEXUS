@@ -12,7 +12,7 @@ public final class AirJumpModule extends Module {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (!isEnabled() || client.player == null || client.options == null) return;
             boolean jumpDown = client.options.keyJump.isDown();
-            if (jumpDown && !jumpWasDown && !client.player.onGround) {
+            if (jumpDown && !jumpWasDown && !client.player.onGround()) {
                 client.player.setDeltaMovement(client.player.getDeltaMovement().x, 0.42, client.player.getDeltaMovement().z);
             }
             jumpWasDown = jumpDown;
