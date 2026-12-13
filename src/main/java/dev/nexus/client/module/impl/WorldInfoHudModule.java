@@ -11,7 +11,7 @@ public final class WorldInfoHudModule extends Module {
     private static WorldInfoHudModule instance;
 
     public WorldInfoHudModule() {
-        super("World Info HUD", "Shows your current dimension, world day, and in-game time.", ModuleCategory.VISUAL);
+        super("World Info HUD", "Shows your current dimension and weather.", ModuleCategory.VISUAL);
         instance = this;
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath("nexus", "world_info_hud"),
@@ -26,19 +26,16 @@ public final class WorldInfoHudModule extends Module {
             return;
         }
 
-        long dayTime = client.level.getDayTime();
-        long timeOfDay = Math.floorMod(dayTime, 24000L);
-        int hours = (int) ((timeOfDay / 1000L + 6L) % 24L);
-        int minutes = (int) (timeOfDay % 1000L * 60L / 1000L);
-        long day = Math.floorDiv(dayTime, 24000L) + 1L;
-
         String dimension = client.level.dimension().toString();
+        String weather = client.level.isThundering()
+                ? "Thunderstorm"
+                : client.level.isRaining() ? "Rain" : "Clear";
         int width = client.getWindow().getGuiScaledWidth();
         String dimensionLine = "Dimension: " + dimension;
-        String dayLine = String.format("Day %d  ·  %02d:%02d", day, hours, minutes);
+        String weatherLine = "Weather: " + weather;
         graphics.text(client.font, dimensionLine,
                 width - client.font.width(dimensionLine) - 8, 8, 0xFFD8C8FF, true);
-        graphics.text(client.font, dayLine,
-                width - client.font.width(dayLine) - 8, 20, 0xFFE6D9A8, true);
+        graphics.text(client.font, weatherLine,
+                width - client.font.width(weatherLine) - 8, 20, 0xFFE6D9A8, true);
     }
 }
