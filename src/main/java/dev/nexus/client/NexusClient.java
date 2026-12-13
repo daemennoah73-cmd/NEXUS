@@ -1,8 +1,10 @@
 package dev.nexus.client;
 
 import dev.nexus.client.admin.AdminTools;
+import dev.nexus.client.gui.ClickGui;
 import dev.nexus.client.module.ModuleRegistry;
 import dev.nexus.client.module.impl.HudModule;
+import dev.nexus.client.module.impl.SprintModule;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,10 +19,12 @@ public final class NexusClient implements ClientModInitializer {
     public void onInitializeClient() {
         modules = new ModuleRegistry();
         modules.register(new HudModule());
+        modules.register(new SprintModule());
         AdminTools.initialize();
+        ClickGui.initialize();
 
         LOGGER.info("NEXUS {} initialized ({} modules registered).",
-                "0.2.0", modules.all().size());
+                "0.3.0", modules.all().size());
     }
 
     public static ModuleRegistry modules() {
