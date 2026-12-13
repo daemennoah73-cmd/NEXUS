@@ -80,6 +80,8 @@ public final class ClickGui {
             columns = contentWidth >= 500 ? 2 : 1;
             rowsPerPage = Math.max(1, (footerY - contentTop - 14) / (CARD_HEIGHT + CARD_GAP));
 
+            addRenderableWidget(new NexusPanelBackground(this));
+
             int categoryY = panelTop + 66;
             for (ModuleCategory category : ModuleCategory.values()) {
                 int count = NexusClient.modules().inCategory(category).size();
@@ -152,8 +154,7 @@ public final class ClickGui {
                     0xFFFF8B8B, false, false));
         }
 
-        @Override
-        public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        private void drawPanel(GuiGraphicsExtractor graphics) {
             graphics.fillGradient(0, 0, width, height, 0xEF080D17, 0xF70D1422);
             graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, 0xF20D1523);
             graphics.outline(panelLeft, panelTop, panelWidth, panelHeight, 0xFF35465F);
@@ -201,6 +202,26 @@ public final class ClickGui {
         }
     }
 
+    private static final class NexusPanelBackground extends AbstractWidget {
+        private final ClickGuiScreen owner;
+
+        private NexusPanelBackground(ClickGuiScreen owner) {
+            super(0, 0, owner.width, owner.height, Component.empty());
+            this.owner = owner;
+            this.active = false;
+        }
+
+        @Override
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+            owner.drawPanel(graphics);
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput builder) {
+            // Decorative background; no narration needed.
+        }
+    }
+
     private static final class NexusButton extends AbstractWidget {
         private final String label;
         private final String hint;
@@ -225,7 +246,7 @@ public final class ClickGui {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
             boolean selected = active.getAsBoolean();
             float target = isHovered() ? 1.0F : 0.0F;
             hover += (target - hover) * 0.28F;
