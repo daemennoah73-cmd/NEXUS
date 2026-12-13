@@ -16,7 +16,7 @@ public final class HealthHudModule extends Module {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("nexus", "health_hud"), HealthHudModule::render);
     }
 
-    private static void render(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker deltaTracker) {
+    private static void render(GuiGraphicsExtractor graphics) {
         Minecraft client = Minecraft.getInstance();
         if (instance == null || !instance.isEnabled() || client.player == null || client.gui.hud.isHidden()) return;
         var player = client.player;
