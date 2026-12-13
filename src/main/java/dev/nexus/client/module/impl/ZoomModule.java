@@ -12,7 +12,7 @@ public final class ZoomModule extends Module {
     private static final KeyMapping.Category CATEGORY =
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath("nexus", "visual"));
     private static final KeyMapping ZOOM_KEY = KeyMappingHelper.registerKeyMapping(
-            new KeyMapping("key.nexus.zoom", InputConstants.Type.KEYSYM,
+            new KeyMapping("key.nexus.zoom", InputConstants.Type.KEYBOARD,
                     InputConstants.KEY_C, CATEGORY));
 
     private Integer previousFov;
