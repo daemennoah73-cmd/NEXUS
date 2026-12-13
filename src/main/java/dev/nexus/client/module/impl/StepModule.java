@@ -3,18 +3,32 @@ package dev.nexus.client.module.impl;
 import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 public final class StepModule extends Module {
+    private Double previousStepHeight;
+
     public StepModule() {
-        super("Step", "Raises the local step height to climb small ledges more easily.", ModuleCategory.MOVEMENT);
+        super("Step", "Raises your step-height attribute to climb small ledges more easily.", ModuleCategory.MOVEMENT);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) return;
-            client.player.setMaxUpStep(isEnabled() ? 1.0F : 0.6F);
+            var attribute = client.player.getAttribute(Attributes.STEP_HEIGHT);
+            if (attribute == null) return;
+
+            if (isEnabled()) {
+                if (previousStepHeight == null) {
+                    previousStepHeight = attribute.getBaseValue();
+                }
+                attribute.setBaseValue(1.0);
+            } else if (previousStepHeight != null) {
+                attribute.setBaseValue(previousStepHeight);
+                previousStepHeight = null;
+            }
         });
     }
 
     @Override
     protected void onDisable() {
-        // The tick callback also restores the vanilla value on the next client tick.
+        // The tick callback restores the saved value on the next client tick.
     }
 }
