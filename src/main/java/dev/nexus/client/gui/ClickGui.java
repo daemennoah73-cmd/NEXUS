@@ -5,6 +5,7 @@ import dev.nexus.client.NexusClient;
 import dev.nexus.client.admin.AdminToolsScreen;
 import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
+import dev.nexus.client.module.NumberSetting;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
@@ -160,6 +161,15 @@ public final class ClickGui {
                         module.name(), module.description(),
                         module::isEnabled, module::toggle, accent, true, true
                 ));
+                if (!module.settings().isEmpty()) {
+                    addRenderableWidget(new NexusButton(
+                            x + cardWidth - 78, y + 4, 30, 16,
+                            "CFG", "", () -> false,
+                            () -> Minecraft.getInstance().setScreenAndShow(
+                                    new ModuleSettingsScreen(module, this)),
+                            0xFF7C8CFF, false, false
+                    ));
+                }
             }
 
             addRenderableWidget(new NexusButton(panelLeft + 14, footerY, sidebar - 28, 26,
@@ -271,6 +281,69 @@ public final class ClickGui {
         private static int fade(int color, float progress) {
             int alpha = Math.round(((color >>> 24) & 255) * Math.max(0.0F, Math.min(1.0F, progress)));
             return (color & 0x00FFFFFF) | (alpha << 24);
+        }
+
+        @Override
+        public boolean isPauseScreen() {
+            return false;
+        }
+    }
+
+    private static final class ModuleSettingsScreen extends Screen {
+        private final Module module;
+        private final Screen parent;
+
+        private ModuleSettingsScreen(Module module, Screen parent) {
+            super(Component.literal("NEXUS // " + module.name() + " SETTINGS"));
+            this.module = module;
+            this.parent = parent;
+        }
+
+        @Override
+        protected void init() {
+            clearWidgets();
+            int panelWidth = Math.min(520, Math.max(280, width - 40));
+            int left = (width - panelWidth) / 2;
+            int top = Math.max(36, (height - 300) / 2);
+            int rowY = top + 74;
+
+            addRenderableWidget(new NexusButton(left, top, panelWidth, 34,
+                    module.name().toUpperCase() + "  /  SETTINGS", "", () -> false, () -> {},
+                    0xFF7C8CFF, false, false));
+
+            if (module.settings().isEmpty()) {
+                addRenderableWidget(new NexusButton(left, rowY, panelWidth, 36,
+                        "NO SETTINGS AVAILABLE", "", () -> false, () -> {},
+                        0xFF6D819E, false, false));
+            }
+
+            for (NumberSetting setting : module.settings()) {
+                int controlWidth = 42;
+                int valueWidth = Math.max(100, panelWidth - controlWidth * 2 - 16);
+                addRenderableWidget(new NexusButton(left, rowY, controlWidth, 32,
+                        "−", "", () -> false, () -> {
+                            setting.decrease();
+                            rebuildWidgets();
+                        }, 0xFF7C8CFF, false, false));
+                addRenderableWidget(new NexusButton(left + controlWidth + 8, rowY, valueWidth, 32,
+                        setting.name() + "  /  " + setting.displayValue(), "",
+                        () -> false, () -> {}, 0xFF6ED6B2, false, false));
+                addRenderableWidget(new NexusButton(left + controlWidth + 16 + valueWidth,
+                        rowY, controlWidth, 32, "+", "", () -> false, () -> {
+                            setting.increase();
+                            rebuildWidgets();
+                        }, 0xFF7C8CFF, false, false));
+                rowY += 42;
+            }
+
+            addRenderableWidget(new NexusButton(left, Math.min(height - 54, rowY + 12),
+                    panelWidth, 30, "BACK TO MODULES", "ESC",
+                    () -> false, this::onClose, 0xFFFF8B8B, false, false));
+        }
+
+        @Override
+        public void onClose() {
+            Minecraft.getInstance().setScreenAndShow(parent);
         }
 
         @Override
