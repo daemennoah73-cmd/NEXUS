@@ -141,12 +141,12 @@ async function init(){$('year').textContent=new Date().getFullYear();await authI
   const pages=new Set(['homePage','modsPage','detailPage','suggestionsPage','profilePage','adminPage']);
   const mutations=new MutationObserver(records=>records.forEach(record=>{
     if(record.type==='childList')record.addedNodes.forEach(revealRoot);
-    if(record.type==='attributes'&&pages.has(record.target.id)&&!record.target.classList.contains('hidden')){
+    if(record.type==='attributes'&&pages.has(record.target.id)&&record.oldValue?.split(/\\s+/).includes('hidden')&&!record.target.classList.contains('hidden')){
       const page=record.target;page.classList.remove('page-arrive');void page.offsetWidth;page.classList.add('page-arrive');window.setTimeout(()=>page.classList.remove('page-arrive'),600);
       revealRoot(page);
     }
   }));
-  mutations.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  mutations.observe(document.body,{subtree:true,childList:true,attributes:true,attributeOldValue:true,attributeFilter:['class']});
   document.addEventListener('click',event=>{
     const button=event.target.closest('button,.btn');if(!button||reduced)return;
     const rect=button.getBoundingClientRect(),size=Math.max(rect.width,rect.height)*1.5;
