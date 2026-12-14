@@ -2,13 +2,17 @@ package dev.nexus.client.module.impl;
 
 import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
+import dev.nexus.client.module.NumberSetting;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.world.phys.Vec3;
 
 public final class FlightModule extends Module {
-    private static final double HORIZONTAL_SPEED = 0.45;
-    private static final double VERTICAL_SPEED = 0.38;
-    private static final double ACCELERATION = 0.35;
+    private final NumberSetting horizontalSpeed =
+            addNumberSetting("Horizontal speed", "Forward and sideways flight speed.", 0.45, 0.10, 1.20, 0.05);
+    private final NumberSetting verticalSpeed =
+            addNumberSetting("Vertical speed", "Ascending and descending flight speed.", 0.38, 0.10, 1.00, 0.02);
+    private final NumberSetting responsiveness =
+            addNumberSetting("Responsiveness", "How quickly flight responds to input.", 0.35, 0.05, 1.00, 0.05);
 
     public FlightModule() {
         super("Flight", "Smooth directional flight with separate vertical controls.", ModuleCategory.MOVEMENT);
@@ -19,15 +23,18 @@ public final class FlightModule extends Module {
             }
 
             double[] direction = MovementMath.direction(client);
-            double targetX = direction[0] * HORIZONTAL_SPEED;
-            double targetZ = direction[1] * HORIZONTAL_SPEED;
-            double targetY = (client.options.keyJump.isDown() ? VERTICAL_SPEED : 0.0)
-                    - (client.options.keyShift.isDown() ? VERTICAL_SPEED : 0.0);
+            double horizontal = horizontalSpeed.value();
+            double vertical = verticalSpeed.value();
+            double response = responsiveness.value();
+            double targetX = direction[0] * horizontal;
+            double targetZ = direction[1] * horizontal;
+            double targetY = (client.options.keyJump.isDown() ? vertical : 0.0)
+                    - (client.options.keyShift.isDown() ? vertical : 0.0);
 
             Vec3 velocity = client.player.getDeltaMovement();
-            double nextX = velocity.x + (targetX - velocity.x) * ACCELERATION;
-            double nextY = velocity.y + (targetY - velocity.y) * ACCELERATION;
-            double nextZ = velocity.z + (targetZ - velocity.z) * ACCELERATION;
+            double nextX = velocity.x + (targetX - velocity.x) * response;
+            double nextY = velocity.y + (targetY - velocity.y) * response;
+            double nextZ = velocity.z + (targetZ - velocity.z) * response;
 
             client.player.setDeltaMovement(nextX, nextY, nextZ);
             client.player.fallDistance = 0.0F;
