@@ -17,6 +17,8 @@ public final class ZoomModule extends Module {
                     InputConstants.KEY_C, CATEGORY));
 
     private Integer previousFov;
+    private final dev.nexus.client.module.NumberSetting zoomFov =
+            addNumberSetting("Zoom FOV", "Field of view while holding the zoom key.", 30, 10, 60, 5);
 
     public ZoomModule() {
         super("Zoom", "Hold C to zoom in; restores your previous field of view when released.", ModuleCategory.VISUAL);
@@ -25,7 +27,7 @@ public final class ZoomModule extends Module {
             if (client.options == null) return;
             if (isEnabled() && ZOOM_KEY.isDown()) {
                 if (previousFov == null) previousFov = client.options.fov().get();
-                client.options.fov().set(30);
+                client.options.fov().set((int) zoomFov.value());
             } else if (previousFov != null) {
                 client.options.fov().set(previousFov);
                 previousFov = null;
