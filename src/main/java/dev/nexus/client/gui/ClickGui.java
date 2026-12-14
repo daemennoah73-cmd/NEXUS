@@ -355,7 +355,7 @@ public final class ClickGui {
         @Override
         protected void init() {
             clearWidgets();
-            int panelWidth = Math.min(520, Math.max(280, width - 40));
+            int panelWidth = Math.min(520, Math.max(220, width - 24));
             int left = (width - panelWidth) / 2;
             int top = Math.max(16, (height - 300) / 2);
             int rowY = top + 74;
@@ -440,7 +440,7 @@ public final class ClickGui {
         @Override
         public boolean mouseScrolled(double mouseX, double mouseY,
                                      double horizontalAmount, double verticalAmount) {
-            int left = (width - Math.min(520, Math.max(280, width - 40))) / 2;
+            int left = (width - Math.min(520, Math.max(220, width - 24))) / 2;
             if (mouseX >= left && mouseX <= width - left
                     && mouseY >= settingsListTop && mouseY <= settingsListBottom
                     && module.settings().size() > visibleSettings) {
