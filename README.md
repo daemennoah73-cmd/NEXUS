@@ -21,7 +21,7 @@ The project has moved beyond the original **0.2.0 scaffold**. Current work inclu
 
 - **Modular client core:** module base class, categories, registry, and an upgraded ClickGUI with a category sidebar, module counts, and paging for large categories.
 - **Movement:** sprint, speed, flight, jumps, strafing, step and other movement experiments.
-- **Visual:** Fullbright, Zoom, FOV Lock, No View Bobbing, Coordinates HUD, Chunk Coordinates HUD, World Info HUD, Velocity HUD, Rotation HUD, Entity ESP, Tracers, FPS Counter, Health HUD, Speed HUD, Armor HUD, Item Durability HUD, Held Items HUD, Potion Effects HUD, and Attack Cooldown HUD.
+- **Visual:** Fullbright, Zoom, FOV Lock, No View Bobbing, Coordinates HUD, Chunk Coordinates HUD, World Info HUD, Velocity HUD, Rotation HUD, Target HUD, Totem Counter, Entity ESP, Tracers, FPS Counter, Health HUD, Speed HUD, Armor HUD, Item Durability HUD, Held Items HUD, Potion Effects HUD, and Attack Cooldown HUD.
 - **Player utilities:** client-side Admin Tools screen and command field.
 - **Build automation:** GitHub Actions compiles the mod and uploads a JAR artifact when a build succeeds.
 

@@ -49,6 +49,8 @@ import dev.nexus.client.module.impl.EntityEspModule;
 import dev.nexus.client.module.impl.TracersModule;
 import dev.nexus.client.module.impl.VelocityHudModule;
 import dev.nexus.client.module.impl.RotationHudModule;
+import dev.nexus.client.module.impl.TargetHudModule;
+import dev.nexus.client.module.impl.TotemCounterHudModule;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -82,6 +84,8 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new TracersModule());
         modules.register(new VelocityHudModule());
         modules.register(new RotationHudModule());
+        modules.register(new TargetHudModule());
+        modules.register(new TotemCounterHudModule());
         modules.register(new SprintModule());
         modules.register(new EdgeJumpModule());
         modules.register(new ParkourModule());

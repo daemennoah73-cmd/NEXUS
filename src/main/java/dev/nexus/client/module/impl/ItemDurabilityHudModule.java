@@ -35,15 +35,17 @@ public final class ItemDurabilityHudModule extends Module {
                                  EquipmentSlot slot, int y) {
         ItemStack stack = client.player.getItemBySlot(slot);
         String line;
+        int color = 0xFFD8D8D8;
         if (stack.isEmpty()) {
             line = label + ": --";
         } else if (stack.getMaxDamage() > 0) {
             int remaining = stack.getMaxDamage() - stack.getDamageValue();
             int percent = Math.round(remaining * 100.0f / stack.getMaxDamage());
+            color = percent <= 15 ? 0xFFFF626E : percent <= 35 ? 0xFFFFC45B : 0xFF78D9AE;
             line = label + ": " + percent + "% (" + remaining + ")";
         } else {
             line = label + ": " + stack.getHoverName().getString();
         }
-        graphics.text(client.font, line, 8, y, 0xFFD8D8D8, true);
+        graphics.text(client.font, line, 8, y, color, true);
     }
 }
