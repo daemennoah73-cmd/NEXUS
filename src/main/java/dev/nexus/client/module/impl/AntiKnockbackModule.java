@@ -16,7 +16,7 @@ public final class AntiKnockbackModule extends Module {
     private int previousHurtTime;
 
     public AntiKnockbackModule() {
-        super("Anti Knockback", "Reduces incoming velocity once per hit instead of repeatedly crushing movement.", ModuleCategory.MOVEMENT);
+        super("Anti Knockback", "Reduces incoming velocity once per hit instead of repeatedly crushing movement.", ModuleCategory.COMBAT);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (trackedPlayer != client.player) {
                 trackedPlayer = client.player;
