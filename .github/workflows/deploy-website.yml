@@ -1,10 +1,10 @@
-name: Deploy NEXUS Website
+name: Deploy Kpndza Enterprise Mods
 
 on:
   push:
     branches: [ "main" ]
     paths:
-      - "website/**"
+      - "kpndza-enterprise-mods/**"
       - ".github/workflows/deploy-website.yml"
   workflow_dispatch:
 
@@ -32,10 +32,10 @@ jobs:
         with:
           enablement: true
 
-      - name: Upload website
+      - name: Upload Kpndza Enterprise Mods site
         uses: actions/upload-pages-artifact@v4
         with:
-          path: website
+          path: kpndza-enterprise-mods
 
       - name: Deploy website
         id: deployment
