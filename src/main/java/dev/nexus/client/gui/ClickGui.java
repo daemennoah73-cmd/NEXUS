@@ -11,6 +11,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
@@ -19,6 +20,7 @@ import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.BooleanSupplier;
 
 public final class ClickGui {
@@ -57,6 +59,10 @@ public final class ClickGui {
         private int rowsPerPage;
         private int columns;
         private int pageCount;
+        private int visibleModuleCount;
+        private String searchQuery = "";
+        private EditBox searchField;
+        private float openProgress;
 
         private ClickGuiScreen() {
             super(Component.literal("NEXUS // CONTROL CENTER"));
@@ -75,7 +81,7 @@ public final class ClickGui {
             int sidebar = Math.min(SIDEBAR_WIDTH, Math.max(100, panelWidth / 3));
             contentLeft = panelLeft + sidebar + 24;
             contentWidth = Math.max(100, panelWidth - sidebar - 42);
-            contentTop = panelTop + 88;
+            contentTop = panelTop + 126;
             footerY = panelTop + panelHeight - 38;
             columns = contentWidth >= 500 ? 2 : 1;
             rowsPerPage = Math.max(1, (footerY - contentTop - 14) / (CARD_HEIGHT + CARD_GAP));
@@ -99,7 +105,35 @@ public final class ClickGui {
                 categoryY += 33;
             }
 
-            List<Module> modules = new ArrayList<>(NexusClient.modules().inCategory(selected));
+            int resetWidth = 48;
+            int applyWidth = 50;
+            int searchGap = 5;
+            int inputWidth = Math.max(32, contentWidth - resetWidth - applyWidth - searchGap * 2);
+            int searchY = panelTop + 94;
+            searchField = new EditBox(this.font, contentLeft, searchY, inputWidth, 22,
+                    Component.literal("Search modules"));
+            searchField.setMaxLength(64);
+            searchField.setValue(searchQuery);
+            searchField.setBordered(false);
+            searchField.setTextColor(0xFFEAF0FC);
+            searchField.setSuggestion("name or description...");
+            addRenderableWidget(searchField);
+            int applyX = contentLeft + inputWidth + searchGap;
+            addRenderableWidget(new NexusButton(applyX, searchY, applyWidth, 22,
+                    "SEARCH", "", () -> false, this::applySearch,
+                    0xFF7C8CFF, false, false));
+            int resetX = applyX + applyWidth + searchGap;
+            addRenderableWidget(new NexusButton(resetX, searchY, resetWidth, 22,
+                    "RESET", "", () -> false, this::clearSearch,
+                    0xFF6D819E, false, false));
+
+            String needle = searchQuery.toLowerCase(Locale.ROOT);
+            List<Module> modules = new ArrayList<>(NexusClient.modules().inCategory(selected).stream()
+                    .filter(module -> needle.isEmpty()
+                            || module.name().toLowerCase(Locale.ROOT).contains(needle)
+                            || module.description().toLowerCase(Locale.ROOT).contains(needle))
+                    .toList());
+            visibleModuleCount = modules.size();
             int pageSize = Math.max(1, rowsPerPage * columns);
             pageCount = Math.max(1, (modules.size() + pageSize - 1) / pageSize);
             page = Math.max(0, Math.min(page, pageCount - 1));
@@ -155,15 +189,20 @@ public final class ClickGui {
         }
 
         private void drawPanel(GuiGraphicsExtractor graphics) {
-            graphics.fillGradient(0, 0, width, height, 0xEF080D17, 0xF70D1422);
-            graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, 0xF20D1523);
-            graphics.outline(panelLeft, panelTop, panelWidth, panelHeight, 0xFF35465F);
+            graphics.fillGradient(0, 0, width, height,
+                    fade(0xEF080D17, openProgress), fade(0xF70D1422, openProgress));
+            graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight,
+                    fade(0xF20D1523, openProgress));
+            graphics.outline(panelLeft, panelTop, panelWidth, panelHeight,
+                    fade(0xFF35465F, openProgress));
             graphics.fillGradient(panelLeft + 1, panelTop + 1,
-                    panelLeft + panelWidth - 1, panelTop + 58, 0xFF1B2A43, 0xFF111C2D);
+                    panelLeft + panelWidth - 1, panelTop + 58,
+                    fade(0xFF1B2A43, openProgress), fade(0xFF111C2D, openProgress));
             graphics.fill(panelLeft + 16, panelTop + 17, panelLeft + 20, panelTop + 43, 0xFF7C8CFF);
             graphics.text(font, "NEXUS", panelLeft + 30, panelTop + 15, 0xFFF4F7FF, true);
             graphics.text(font, "CLIENT CONTROL  /  MODULE DECK", panelLeft + 30, panelTop + 32, 0xFF9EACC4, true);
-            String live = "LIVE  ·  " + NexusClient.modules().all().size() + " MODULES";
+            long activeCount = NexusClient.modules().all().stream().filter(Module::isEnabled).count();
+            String live = activeCount + " ACTIVE  ·  " + NexusClient.modules().all().size() + " TOTAL";
             graphics.text(font, live, panelLeft + panelWidth - font.width(live) - 18,
                     panelTop + 24, 0xFF8DE0C1, true);
 
@@ -177,10 +216,17 @@ public final class ClickGui {
             String heading = shortName(selected).toUpperCase() + "  /  MODULES";
             graphics.text(font, heading, contentLeft, panelTop + 65, 0xFFEAF0FC, true);
             int count = NexusClient.modules().inCategory(selected).size();
-            String subheading = count + " modules  ·  click a card to toggle";
+            String subheading = visibleModuleCount + " of " + count + " modules  ·  search by name or description";
             graphics.text(font, subheading, contentLeft, panelTop + 77, 0xFF8F9FB8, true);
             graphics.horizontalLine(contentLeft, panelTop + 84,
                     contentLeft + contentWidth, 0xFF2D3C53);
+            graphics.fill(contentLeft, panelTop + 92, contentLeft + contentWidth,
+                    panelTop + 118, 0xA91A283B);
+            graphics.outline(contentLeft, panelTop + 92, contentWidth, 26, 0xFF3B4D67);
+            if (visibleModuleCount == 0) {
+                graphics.text(font, "NO MATCHES  /  TRY ANOTHER SEARCH",
+                        contentLeft + 12, contentTop + 18, 0xFF9EACC4, true);
+            }
 
             graphics.horizontalLine(panelLeft + 14, footerY - 8,
                     panelLeft + panelWidth - 14, 0xFF2B3A50);
@@ -194,6 +240,29 @@ public final class ClickGui {
         private static String shortName(ModuleCategory category) {
             String name = category.name();
             return name.substring(0, 1) + name.substring(1).toLowerCase();
+        }
+
+        private void applySearch() {
+            searchQuery = searchField == null ? "" : searchField.getValue().trim();
+            page = 0;
+            rebuildWidgets();
+        }
+
+        private void clearSearch() {
+            searchQuery = "";
+            page = 0;
+            rebuildWidgets();
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            openProgress = Math.min(1.0F, openProgress + 0.16F);
+        }
+
+        private static int fade(int color, float progress) {
+            int alpha = Math.round(((color >>> 24) & 255) * Math.max(0.0F, Math.min(1.0F, progress)));
+            return (color & 0x00FFFFFF) | (alpha << 24);
         }
 
         @Override
