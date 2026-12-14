@@ -314,9 +314,17 @@ public final class ClickGui {
             int top = Math.max(36, (height - 300) / 2);
             int rowY = top + 74;
 
-            addRenderableWidget(new NexusButton(left, top, panelWidth, 34,
+            addRenderableWidget(new NexusButton(left, top, panelWidth - 94, 34,
                     module.name().toUpperCase() + "  /  SETTINGS", "", () -> false, () -> {},
                     0xFF7C8CFF, false, false));
+            addRenderableWidget(new NexusButton(left + panelWidth - 86, top, 86, 34,
+                    "RESET ALL", "", () -> false, () -> {
+                        for (Setting setting : module.settings()) {
+                            setting.reset();
+                        }
+                        SettingsManager.save(NexusClient.modules());
+                        rebuildWidgets();
+                    }, 0xFFFFB36B, false, false));
 
             if (module.settings().isEmpty()) {
                 addRenderableWidget(new NexusButton(left, rowY, panelWidth, 36,
