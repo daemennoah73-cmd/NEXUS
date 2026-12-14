@@ -341,6 +341,10 @@ public final class ClickGui {
     private static final class ModuleSettingsScreen extends Screen {
         private final Module module;
         private final Screen parent;
+        private int scrollOffset;
+        private int settingsListTop;
+        private int settingsListBottom;
+        private int visibleSettings;
 
         private ModuleSettingsScreen(Module module, Screen parent) {
             super(Component.literal("NEXUS // " + module.name() + " SETTINGS"));
@@ -353,8 +357,13 @@ public final class ClickGui {
             clearWidgets();
             int panelWidth = Math.min(520, Math.max(280, width - 40));
             int left = (width - panelWidth) / 2;
-            int top = Math.max(36, (height - 300) / 2);
+            int top = Math.max(16, (height - 300) / 2);
             int rowY = top + 74;
+            settingsListTop = rowY;
+            settingsListBottom = Math.max(rowY + 1, height - 62);
+            visibleSettings = Math.max(1, (settingsListBottom - settingsListTop) / 42);
+            scrollOffset = Math.max(0, Math.min(scrollOffset,
+                    Math.max(0, module.settings().size() - visibleSettings)));
 
             addRenderableWidget(new NexusButton(left, top, panelWidth - 94, 34,
                     module.name().toUpperCase() + "  /  SETTINGS", "", () -> false, () -> {},
@@ -374,7 +383,10 @@ public final class ClickGui {
                         0xFF6D819E, false, false));
             }
 
-            for (Setting setting : module.settings()) {
+            int settingEnd = Math.min(module.settings().size(), scrollOffset + visibleSettings);
+            for (int settingIndex = scrollOffset; settingIndex < settingEnd; settingIndex++) {
+                Setting setting = module.settings().get(settingIndex);
+                rowY = settingsListTop + (settingIndex - scrollOffset) * 42;
                 int controlWidth = 42;
                 int valueWidth = Math.max(100, panelWidth - controlWidth * 2 - 16);
                 if (setting instanceof NumberSetting number) {
@@ -418,12 +430,30 @@ public final class ClickGui {
                                 rebuildWidgets();
                             }, 0xFF7C8CFF, false, false));
                 }
-                rowY += 42;
             }
 
-            addRenderableWidget(new NexusButton(left, Math.min(height - 54, rowY + 12),
+            addRenderableWidget(new NexusButton(left, Math.max(top + 118, height - 48),
                     panelWidth, 30, "BACK TO MODULES", "ESC",
                     () -> false, this::onClose, 0xFFFF8B8B, false, false));
+        }
+
+        @Override
+        public boolean mouseScrolled(double mouseX, double mouseY,
+                                     double horizontalAmount, double verticalAmount) {
+            int left = (width - Math.min(520, Math.max(280, width - 40))) / 2;
+            if (mouseX >= left && mouseX <= width - left
+                    && mouseY >= settingsListTop && mouseY <= settingsListBottom
+                    && module.settings().size() > visibleSettings) {
+                int maxScroll = module.settings().size() - visibleSettings;
+                int next = Math.max(0, Math.min(maxScroll,
+                        scrollOffset - (int) Math.signum(verticalAmount)));
+                if (next != scrollOffset) {
+                    scrollOffset = next;
+                    rebuildWidgets();
+                }
+                return true;
+            }
+            return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
         }
 
         @Override
