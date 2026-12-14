@@ -76,17 +76,17 @@ public final class ClickGui {
         @Override
         protected void init() {
             clearWidgets();
-            int safeWidth = Math.max(280, this.width - 32);
-            int safeHeight = Math.max(220, this.height - 32);
-            panelWidth = Math.min(920, safeWidth);
-            panelHeight = Math.min(640, safeHeight);
+            // Keep the entire panel inside the actual window, even at small GUI scales.
+            panelWidth = Math.min(920, Math.max(220, this.width - 24));
+            panelHeight = Math.min(640, Math.max(200, this.height - 24));
             panelLeft = (this.width - panelWidth) / 2;
             panelTop = (this.height - panelHeight) / 2;
 
             int sidebar = Math.min(SIDEBAR_WIDTH, Math.max(100, panelWidth / 3));
             contentLeft = panelLeft + sidebar + 24;
             contentWidth = Math.max(100, panelWidth - sidebar - 42);
-            contentTop = panelTop + 122;
+            boolean compactSearch = contentWidth < 230;
+            contentTop = panelTop + (compactSearch ? 148 : 122);
             footerY = panelTop + panelHeight - 38;
             columns = contentWidth >= 650 ? 3 : contentWidth >= 390 ? 2 : 1;
             rowsPerPage = Math.max(1, (footerY - contentTop - 12) / (CARD_HEIGHT + CARD_GAP));
@@ -127,8 +127,9 @@ public final class ClickGui {
             int resetWidth = 48;
             int applyWidth = 50;
             int searchGap = 5;
-            int inputWidth = Math.max(32, contentWidth - resetWidth - applyWidth - searchGap * 2);
             int searchY = panelTop + 94;
+            int inputWidth = compactSearch ? contentWidth
+                    : Math.max(32, contentWidth - resetWidth - applyWidth - searchGap * 2);
             searchField = new EditBox(this.font, contentLeft, searchY, inputWidth, 22,
                     Component.literal("Search modules"));
             searchField.setMaxLength(64);
@@ -137,14 +138,24 @@ public final class ClickGui {
             searchField.setTextColor(0xFFEAF0FC);
             searchField.setSuggestion("search every module...");
             addRenderableWidget(searchField);
-            int applyX = contentLeft + inputWidth + searchGap;
-            addRenderableWidget(new NexusButton(applyX, searchY, applyWidth, 22,
-                    "SEARCH", "", () -> false, this::applySearch,
-                    0xFF7C8CFF, false, false));
-            int resetX = applyX + applyWidth + searchGap;
-            addRenderableWidget(new NexusButton(resetX, searchY, resetWidth, 22,
-                    "RESET", "", () -> false, this::clearSearch,
-                    0xFF6D819E, false, false));
+            if (compactSearch) {
+                addRenderableWidget(new NexusButton(contentLeft, searchY + 25, applyWidth, 20,
+                        "SEARCH", "", () -> false, this::applySearch,
+                        0xFF7C8CFF, false, false));
+                addRenderableWidget(new NexusButton(contentLeft + applyWidth + searchGap,
+                        searchY + 25, resetWidth, 20,
+                        "RESET", "", () -> false, this::clearSearch,
+                        0xFF6D819E, false, false));
+            } else {
+                int applyX = contentLeft + inputWidth + searchGap;
+                addRenderableWidget(new NexusButton(applyX, searchY, applyWidth, 22,
+                        "SEARCH", "", () -> false, this::applySearch,
+                        0xFF7C8CFF, false, false));
+                int resetX = applyX + applyWidth + searchGap;
+                addRenderableWidget(new NexusButton(resetX, searchY, resetWidth, 22,
+                        "RESET", "", () -> false, this::clearSearch,
+                        0xFF6D819E, false, false));
+            }
 
             String needle = searchQuery.toLowerCase(Locale.ROOT);
             List<Module> sourceModules = needle.isEmpty()
