@@ -116,7 +116,7 @@ public final class ClickGui {
             searchField.setValue(searchQuery);
             searchField.setBordered(false);
             searchField.setTextColor(0xFFEAF0FC);
-            searchField.setSuggestion("name or description...");
+            searchField.setSuggestion("search every module...");
             addRenderableWidget(searchField);
             int applyX = contentLeft + inputWidth + searchGap;
             addRenderableWidget(new NexusButton(applyX, searchY, applyWidth, 22,
@@ -128,7 +128,10 @@ public final class ClickGui {
                     0xFF6D819E, false, false));
 
             String needle = searchQuery.toLowerCase(Locale.ROOT);
-            List<Module> modules = new ArrayList<>(NexusClient.modules().inCategory(selected).stream()
+            List<Module> sourceModules = needle.isEmpty()
+                    ? new ArrayList<>(NexusClient.modules().inCategory(selected))
+                    : new ArrayList<>(NexusClient.modules().all());
+            List<Module> modules = new ArrayList<>(sourceModules.stream()
                     .filter(module -> needle.isEmpty()
                             || module.name().toLowerCase(Locale.ROOT).contains(needle)
                             || module.description().toLowerCase(Locale.ROOT).contains(needle))
@@ -213,10 +216,15 @@ public final class ClickGui {
                     panelLeft + sidebar + 1, panelTop + panelHeight - 1, 0xFF2A3A51);
             graphics.text(font, "CATEGORIES", panelLeft + 16, panelTop + 48, 0xFF8797B0, true);
 
-            String heading = shortName(selected).toUpperCase() + "  /  MODULES";
+            String heading = searchQuery.isEmpty()
+                    ? shortName(selected).toUpperCase() + "  /  MODULES"
+                    : "SEARCH  /  ALL MODULES";
             graphics.text(font, heading, contentLeft, panelTop + 65, 0xFFEAF0FC, true);
-            int count = NexusClient.modules().inCategory(selected).size();
-            String subheading = visibleModuleCount + " of " + count + " modules  ·  search by name or description";
+            int count = searchQuery.isEmpty()
+                    ? NexusClient.modules().inCategory(selected).size()
+                    : NexusClient.modules().all().size();
+            String subheading = visibleModuleCount + " of " + count
+                    + " modules  ·  search covers every category";
             graphics.text(font, subheading, contentLeft, panelTop + 77, 0xFF8F9FB8, true);
             graphics.horizontalLine(contentLeft, panelTop + 84,
                     contentLeft + contentWidth, 0xFF2D3C53);
