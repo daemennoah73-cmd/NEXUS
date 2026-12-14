@@ -2,10 +2,13 @@ package dev.nexus.client.module.impl;
 
 import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
+import dev.nexus.client.module.NumberSetting;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.world.phys.Vec3;
 
 public final class HighJumpModule extends Module {
+    private final NumberSetting jumpVelocity =
+            addNumberSetting("Jump velocity", "Upward velocity applied to a ground jump.", 0.72, 0.45, 1.20, 0.05);
     private boolean jumpWasDown;
 
     public HighJumpModule() {
@@ -13,10 +16,12 @@ public final class HighJumpModule extends Module {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (!isEnabled() || client.player == null || client.options == null) return;
             boolean jumpDown = client.options.keyJump.isDown();
-            if (jumpDown && !jumpWasDown && client.player.onGround()) {
-                client.player.setDeltaMovement(client.player.getDeltaMovement().x, 0.72, client.player.getDeltaMovement().z);
+            if (jumpDown && !jumpWasDown && client.player.onGround()
+                    && !client.player.isInWater() && !client.player.isPassenger()
+                    && !client.player.isFallFlying()) {
                 Vec3 velocity = client.player.getDeltaMovement();
-                client.player.setDeltaMovement(velocity.x, Math.max(velocity.y, 0.72), velocity.z);
+                client.player.setDeltaMovement(velocity.x,
+                        Math.max(velocity.y, jumpVelocity.value()), velocity.z);
             }
             jumpWasDown = jumpDown;
         });
