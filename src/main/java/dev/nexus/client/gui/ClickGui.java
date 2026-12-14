@@ -9,6 +9,7 @@ import dev.nexus.client.module.NumberSetting;
 import dev.nexus.client.module.BooleanSetting;
 import dev.nexus.client.module.ModeSetting;
 import dev.nexus.client.module.Setting;
+import dev.nexus.client.module.SettingsManager;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
@@ -162,7 +163,10 @@ public final class ClickGui {
                 addRenderableWidget(new NexusButton(
                         x, y, cardWidth, CARD_HEIGHT,
                         module.name(), module.description(),
-                        module::isEnabled, module::toggle, accent, true, true
+                        module::isEnabled, () -> {
+                            module.toggle();
+                            SettingsManager.save(NexusClient.modules());
+                        }, accent, true, true
                 ));
                 if (!module.settings().isEmpty()) {
                     addRenderableWidget(new NexusButton(
@@ -327,6 +331,7 @@ public final class ClickGui {
                     addRenderableWidget(new NexusButton(left, rowY, controlWidth, 32,
                             "−", "", () -> false, () -> {
                                 number.decrease();
+                                SettingsManager.save(NexusClient.modules());
                                 rebuildWidgets();
                             }, 0xFF7C8CFF, false, false));
                     addRenderableWidget(new NexusButton(left + controlWidth + 8, rowY, valueWidth, 32,
@@ -335,6 +340,7 @@ public final class ClickGui {
                     addRenderableWidget(new NexusButton(left + controlWidth + 16 + valueWidth,
                             rowY, controlWidth, 32, "+", "", () -> false, () -> {
                                 number.increase();
+                                SettingsManager.save(NexusClient.modules());
                                 rebuildWidgets();
                             }, 0xFF7C8CFF, false, false));
                 } else if (setting instanceof BooleanSetting toggle) {
@@ -342,12 +348,14 @@ public final class ClickGui {
                             toggle.name(), toggle.value() ? "ON" : "OFF",
                             toggle::value, () -> {
                                 toggle.toggle();
+                                SettingsManager.save(NexusClient.modules());
                                 rebuildWidgets();
                             }, 0xFF6ED6B2, false, false));
                 } else if (setting instanceof ModeSetting mode) {
                     addRenderableWidget(new NexusButton(left, rowY, controlWidth, 32,
                             "‹", "", () -> false, () -> {
                                 mode.previous();
+                                SettingsManager.save(NexusClient.modules());
                                 rebuildWidgets();
                             }, 0xFF7C8CFF, false, false));
                     addRenderableWidget(new NexusButton(left + controlWidth + 8, rowY, valueWidth, 32,
@@ -356,6 +364,7 @@ public final class ClickGui {
                     addRenderableWidget(new NexusButton(left + controlWidth + 16 + valueWidth,
                             rowY, controlWidth, 32, "›", "", () -> false, () -> {
                                 mode.next();
+                                SettingsManager.save(NexusClient.modules());
                                 rebuildWidgets();
                             }, 0xFF7C8CFF, false, false));
                 }
