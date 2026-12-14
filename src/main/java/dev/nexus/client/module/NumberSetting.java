@@ -5,6 +5,7 @@ import java.util.Objects;
 public final class NumberSetting implements Setting {
     private final String name;
     private final String description;
+    private final double defaultValue;
     private final double min;
     private final double max;
     private final double step;
@@ -18,6 +19,7 @@ public final class NumberSetting implements Setting {
                 || min > max || step <= 0.0) {
             throw new IllegalArgumentException("Invalid number setting range");
         }
+        this.defaultValue = defaultValue;
         this.min = min;
         this.max = max;
         this.step = step;
@@ -32,6 +34,8 @@ public final class NumberSetting implements Setting {
 
     public void increase() { setValue(value + step); }
     public void decrease() { setValue(value - step); }
+
+    @Override public void reset() { setValue(defaultValue); }
 
     public void setValue(double value) {
         if (!Double.isFinite(value)) return;
