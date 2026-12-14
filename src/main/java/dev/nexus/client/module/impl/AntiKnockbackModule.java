@@ -1,12 +1,17 @@
 package dev.nexus.client.module.impl;
 
 import dev.nexus.client.module.Module;
+import dev.nexus.client.module.NumberSetting;
 import dev.nexus.client.module.ModuleCategory;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 public final class AntiKnockbackModule extends Module {
+    private final NumberSetting horizontalReduction =
+            addNumberSetting("Horizontal multiplier", "Velocity retained on the X/Z axes after a hit.", 0.35, 0.0, 1.0, 0.05);
+    private final NumberSetting verticalReduction =
+            addNumberSetting("Vertical multiplier", "Velocity retained on the Y axis after a hit.", 0.60, 0.0, 1.0, 0.05);
     private Player trackedPlayer;
     private int previousHurtTime;
 
@@ -28,9 +33,9 @@ public final class AntiKnockbackModule extends Module {
             if (hurtTime > previousHurtTime) {
                 Vec3 velocity = trackedPlayer.getDeltaMovement();
                 trackedPlayer.setDeltaMovement(
-                        velocity.x * 0.35,
-                        velocity.y * 0.60,
-                        velocity.z * 0.35
+                        velocity.x * horizontalReduction.value(),
+                        velocity.y * verticalReduction.value(),
+                        velocity.z * horizontalReduction.value()
                 );
             }
             previousHurtTime = hurtTime;
