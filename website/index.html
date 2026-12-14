@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a12">
+  <meta name="description" content="NEXUS is a modular, client-side Minecraft Fabric mod with a searchable ClickGUI, movement experiments, visual HUD tools and client utilities.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NEXUS — Make your game yours">
+  <meta property="og:description" content="A modular Minecraft Fabric client. Built for control, clarity and flow.">
+  <meta property="og:url" content="https://nexus.toolora.eu/">
+  <title>NEXUS — Make your game yours</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230d1425'/%3E%3Cpath d='M16 46V18h7l18 17V18h7v28h-7L23 29v17z' fill='%2379e5ff'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080a12;
+      --panel: rgba(17, 22, 38, .78);
+      --panel-strong: #11182a;
+      --line: rgba(174, 193, 231, .13);
+      --muted: #9aa8c3;
+      --text: #f2f6ff;
+      --cyan: #79e5ff;
+      --blue: #6999ff;
+      --violet: #9f8cff;
+      --green: #81e6b5;
+      --radius: 22px;
+      --max: 1160px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 70% 8%, rgba(59, 91, 187, .17), transparent 34rem),
+        radial-gradient(ellipse at 5% 38%, rgba(25, 167, 193, .10), transparent 34rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      content: "";
+      pointer-events: none;
+      opacity: .20;
+      background-image: linear-gradient(rgba(180, 203, 255, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(180, 203, 255, .035) 1px, transparent 1px);
+      background-size: 58px 58px;
+      mask-image: linear-gradient(to bottom, black, transparent 78%);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .wrap { width: min(var(--max), calc(100% - 44px)); margin-inline: auto; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(174, 193, 231, .09);
+      background: rgba(8, 10, 18, .76);
+      backdrop-filter: blur(18px);
+    }
+    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 16px; font-weight: 850; letter-spacing: .19em; }
+    .brand-mark {
+      display: grid; width: 35px; height: 35px; place-items: center; border-radius: 11px;
+      background: linear-gradient(145deg, rgba(121,229,255,.2), rgba(105,153,255,.13));
+      border: 1px solid rgba(121,229,255,.32); color: var(--cyan);
+      box-shadow: 0 0 26px rgba(80, 194, 255, .13);
+    }
+    .brand-mark svg { width: 20px; height: 20px; }
+    .nav-links { display: flex; align-items: center; gap: 31px; color: #b6c1d8; font-size: 13px; font-weight: 650; }
+    .nav-links a { transition: color .2s ease; }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .nav-toggle { display: none; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 12px; background: #11182a; color: white; cursor: pointer; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 48px; padding: 0 19px; border-radius: 13px; border: 1px solid transparent;
+      font-size: 13px; font-weight: 780; letter-spacing: .01em; cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary {
+      color: #061019; background: linear-gradient(110deg, var(--cyan), #91c9ff 55%, #a9a0ff);
+      box-shadow: 0 9px 28px rgba(74, 175, 255, .19);
+    }
+    .button-primary:hover { box-shadow: 0 13px 34px rgba(74, 175, 255, .28); }
+    .button-quiet { color: #dce7ff; background: rgba(255,255,255,.035); border-color: var(--line); }
+    .button-quiet:hover { border-color: rgba(121,229,255,.4); background: rgba(121,229,255,.06); }
+    .button svg { width: 16px; height: 16px; }
+
+    .hero { position: relative; padding: 100px 0 83px; }
+    .hero::after {
+      content: ""; position: absolute; width: 450px; height: 450px; right: -210px; top: 20px; z-index: -1;
+      border-radius: 50%; background: rgba(75, 120, 255, .12); filter: blur(90px);
+    }
+    .hero-grid { display: grid; grid-template-columns: .92fr 1.08fr; align-items: center; gap: 55px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px; padding: 7px 11px; border-radius: 999px;
+      color: #b9d8fa; border: 1px solid rgba(121,229,255,.22); background: rgba(121,229,255,.06);
+      font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+    }
+    .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+    h1 { margin: 22px 0 20px; font-size: clamp(48px, 6vw, 78px); line-height: .99; letter-spacing: -.075em; font-weight: 850; }
+    h1 span {
+      background: linear-gradient(100deg, #f3f7ff 2%, #8deaff 46%, #9a98ff 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero-copy { max-width: 530px; margin: 0; color: #aab6cd; font-size: 17px; line-height: 1.8; }
+    .hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 29px; }
+    .hero-note { display: flex; align-items: center; gap: 9px; margin-top: 23px; color: #74839f; font-size: 11px; }
+    .hero-note svg { width: 14px; height: 14px; color: var(--green); }
+    .preview-shell {
+      position: relative; padding: 13px; border: 1px solid rgba(146, 177, 235, .2); border-radius: 25px;
+      background: linear-gradient(145deg, rgba(28,38,64,.82), rgba(12,16,29,.92));
+      box-shadow: 0 32px 95px rgba(0,0,0,.42), 0 0 70px rgba(83, 133, 255, .10), inset 0 1px rgba(255,255,255,.06);
+      transform: perspective(1100px) rotateY(-5deg) rotateX(2deg);
+    }
+    .preview-shell::before {
+      content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+      background: linear-gradient(130deg, rgba(121,229,255,.23), transparent 32%, transparent 70%, rgba(159,140,255,.15));
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; padding: 1px;
+    }
+    .preview-top { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px 15px; border-bottom: 1px solid var(--line); }
+    .preview-brand { display: flex; align-items: center; gap: 9px; font-size: 12px; letter-spacing: .2em; font-weight: 850; }
+    .preview-brand .brand-mark { width: 27px; height: 27px; border-radius: 8px; }
+    .preview-status { color: #7ee0b0; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+    .preview-status::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--green); vertical-align: 1px; }
+    .preview-body { display: grid; grid-template-columns: 113px 1fr; min-height: 300px; }
+    .preview-side { padding: 20px 10px; border-right: 1px solid var(--line); }
+    .side-label { margin: 0 0 12px 9px; color: #65738e; font-size: 8px; letter-spacing: .16em; font-weight: 800; }
+    .side-item { display: flex; justify-content: space-between; padding: 8px 9px; margin: 3px 0; border-radius: 8px; color: #92a1bb; font-size: 10px; }
+    .side-item.active { color: #c8f5ff; background: rgba(92,202,255,.11); }
+    .side-item b { font-size: 9px; color: #6d7e9b; }
+    .preview-content { padding: 19px 18px; }
+    .preview-heading { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+    .preview-heading strong { display: block; font-size: 15px; letter-spacing: -.02em; }
+    .preview-heading small { display: block; color: #71819e; font-size: 9px; margin-top: 3px; }
+    .tiny-pill { color: #9edcf1; background: rgba(121,229,255,.09); border: 1px solid rgba(121,229,255,.17); border-radius: 50px; padding: 4px 7px; font-size: 8px; }
+    .module-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 12px; margin-bottom: 8px; border: 1px solid rgba(174,193,231,.1);
+      background: rgba(255,255,255,.025); border-radius: 11px;
+    }
+    .module-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .module-icon { display: grid; place-items: center; width: 29px; height: 29px; flex: 0 0 auto; border-radius: 9px; color: var(--cyan); background: rgba(121,229,255,.09); }
+    .module-icon svg { width: 15px; height: 15px; }
+    .module-row strong { display: block; color: #e6efff; font-size: 10px; font-weight: 750; }
+    .module-row small { display: block; overflow: hidden; max-width: 190px; color: #73829d; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+    .switch { width: 28px; height: 16px; padding: 2px; border-radius: 50px; background: rgba(121,229,255,.3); flex: 0 0 auto; }
+    .switch::after { content: ""; display: block; width: 12px; height: 12px; margin-left: 12px; border-radius: 50%; background: #8ceaff; box-shadow: 0 0 10px rgba(121,229,255,.5); }
+    .preview-footer { display: flex; justify-content: space-between; padding: 12px 14px 5px; color: #60718e; font-size: 8px; letter-spacing: .08em; }
+    .float-chip {
+      position: absolute; right: -22px; bottom: 28px; padding: 11px 14px; border-radius: 13px;
+      border: 1px solid rgba(129,230,181,.25); background: rgba(13,24,31,.94); color: #b6f4d5;
+      box-shadow: 0 16px 35px rgba(0,0,0,.28); font-size: 10px; font-weight: 760; letter-spacing: .04em;
+    }
+    .float-chip span { color: #7fa693; font-weight: 500; margin-left: 5px; }
+    .spec-strip { border-block: 1px solid var(--line); background: rgba(255,255,255,.018); }
+    .specs { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .spec { padding: 20px 24px; border-right: 1px solid var(--line); }
+    .spec:first-child { padding-left: 0; }
+    .spec:last-child { border: 0; }
+    .spec small { display: block; margin-bottom: 4px; color: #73829d; font-size: 9px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    .spec strong { color: #dce6fa; font-size: 13px; font-weight: 720; }
+
+    section { padding: 96px 0; }
+    .section-kicker { color: var(--cyan); font-size: 10px; font-weight: 850; letter-spacing: .19em; text-transform: uppercase; }
+    .section-title { max-width: 650px; margin: 13px 0 14px; font-size: clamp(32px, 4vw, 48px); line-height: 1.08; letter-spacing: -.055em; }
+    .section-copy { max-width: 610px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.8; }
+    .feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-top: 39px; }
+    .feature {
+      min-height: 232px; padding: 23px; border: 1px solid var(--line); border-radius: 18px;
+      background: linear-gradient(145deg, rgba(21,29,48,.75), rgba(12,16,28,.76));
+      transition: transform .25s ease, border-color .25s ease, background .25s ease;
+    }
+    .feature:hover { transform: translateY(-5px); border-color: rgba(121,229,255,.3); background: linear-gradient(145deg, rgba(25,39,62,.9), rgba(12,16,28,.85)); }
+    .feature-icon { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 28px; border: 1px solid rgba(121,229,255,.2); border-radius: 13px; color: var(--cyan); background: rgba(121,229,255,.07); }
+    .feature-icon svg { width: 19px; height: 19px; }
+    .feature h3 { margin: 0 0 9px; font-size: 16px; letter-spacing: -.025em; }
+    .feature p { margin: 0; color: #8998b2; font-size: 12px; line-height: 1.75; }
+    .feature .tag { display: inline-block; margin-top: 16px; color: #8db2d5; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+
+    .control-section { padding-top: 18px; }
+    .control-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: center; }
+    .control-card {
+      overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(20,28,47,.88), rgba(11,15,27,.91));
+      box-shadow: 0 25px 65px rgba(0,0,0,.2);
+    }
+    .control-card-head { display: flex; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+    .control-card-head strong { font-size: 11px; letter-spacing: .15em; }
+    .control-card-head span { color: #7b8aa6; font-size: 10px; }
+    .control-demo { padding: 15px 20px 20px; }
+    .control-demo-row { display: grid; grid-template-columns: 95px 1fr auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(174,193,231,.08); }
+    .control-demo-row:last-child { border: 0; }
+    .control-demo-row label { color: #8998b2; font-size: 10px; }
+    .fake-search { padding: 8px 11px; border: 1px solid rgba(174,193,231,.13); border-radius: 8px; color: #6f7e99; background: rgba(0,0,0,.15); font-size: 10px; }
+    .control-demo-row b { color: #c7d7f0; font-size: 9px; font-weight: 650; }
+    .check { color: var(--green) !important; }
+    .side-copy-list { display: grid; gap: 16px; margin-top: 27px; }
+    .side-point { display: flex; gap: 12px; align-items: flex-start; color: #c2cde1; font-size: 13px; }
+    .side-point svg { width: 17px; height: 17px; margin-top: 2px; flex: 0 0 auto; color: var(--green); }
+
+    .install-section { border-block: 1px solid var(--line); background: linear-gradient(180deg, rgba(17,24,41,.25), rgba(17,24,41,.55)); }
+    .install-grid { display: grid; grid-template-columns: .82fr 1.18fr; gap: 65px; align-items: start; }
+    .steps { display: grid; gap: 12px; }
+    .step {
+      display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 17px;
+      border: 1px solid var(--line); border-radius: 15px; background: rgba(15,21,36,.65);
+    }
+    .step-num { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 11px; color: var(--cyan); background: rgba(121,229,255,.09); font-size: 12px; font-weight: 850; }
+    .step h3 { margin: 1px 0 4px; font-size: 13px; }
+    .step p { margin: 0; color: #8c9ab4; font-size: 11px; line-height: 1.7; }
+    .download-panel {
+      padding: 26px; border: 1px solid rgba(121,229,255,.21); border-radius: 22px;
+      background: radial-gradient(ellipse at 100% 0%, rgba(87,141,255,.16), transparent 50%), rgba(14,20,35,.85);
+      box-shadow: 0 20px 65px rgba(0,0,0,.18);
+    }
+    .download-panel h3 { margin: 0 0 7px; font-size: 21px; letter-spacing: -.04em; }
+    .download-panel > p { margin: 0 0 21px; color: #8e9db7; font-size: 12px; line-height: 1.75; }
+    .build-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 18px 0 23px; }
+    .meta-cell { padding: 12px; border-radius: 10px; background: rgba(255,255,255,.035); }
+    .meta-cell small { display: block; color: #72819c; font-size: 8px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .meta-cell strong { display: block; margin-top: 4px; color: #d7e4f8; font-size: 11px; }
+    .download-panel .button { width: 100%; }
+    .download-foot { margin-top: 12px !important; margin-bottom: 0 !important; color: #71819d !important; font-size: 10px !important; text-align: center; }
+
+    .status-card { display: flex; align-items: flex-start; gap: 15px; padding: 20px; margin-top: 34px; border: 1px solid rgba(159,140,255,.18); border-radius: 15px; background: rgba(159,140,255,.045); }
+    .status-card svg { width: 19px; height: 19px; flex: 0 0 auto; color: #b4a7ff; }
+    .status-card p { margin: 0; color: #9aa8c2; font-size: 11px; line-height: 1.8; }
+    .status-card strong { color: #d7d1ff; }
+
+    .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-top: 34px; }
+    details { padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: rgba(17,23,39,.63); }
+    summary { cursor: pointer; color: #e0e9fa; font-size: 12px; font-weight: 760; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; float: right; color: var(--cyan); font-size: 17px; font-weight: 500; line-height: 1; }
+    details[open] summary::after { content: "−"; }
+    details p { margin: 12px 0 0; color: #8c9ab3; font-size: 11px; line-height: 1.8; }
+    .closing { padding: 62px 0 72px; }
+    .closing-card {
+      position: relative; overflow: hidden; padding: 48px; border: 1px solid rgba(121,229,255,.2); border-radius: 24px;
+      background: radial-gradient(ellipse at 85% 12%, rgba(105,153,255,.22), transparent 36%), linear-gradient(120deg, rgba(20,34,52,.95), rgba(17,20,38,.96));
+      text-align: center;
+    }
+    .closing-card::before { content: ""; position: absolute; width: 280px; height: 280px; left: -150px; bottom: -180px; border-radius: 50%; background: rgba(121,229,255,.12); filter: blur(40px); }
+    .closing-card h2 { position: relative; margin: 0 0 10px; font-size: clamp(29px, 4vw, 43px); letter-spacing: -.06em; }
+    .closing-card p { position: relative; margin: 0 auto 23px; max-width: 510px; color: #9caac3; font-size: 13px; }
+    .closing-card .button { position: relative; }
+    footer { border-top: 1px solid var(--line); padding: 25px 0 31px; }
+    .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .footer-note { color: #667590; font-size: 10px; }
+    .footer-links { display: flex; gap: 20px; color: #91a0b9; font-size: 10px; }
+    .footer-links a:hover { color: var(--cyan); }
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .65s ease, transform .65s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; border-radius: 5px; }
+
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 52px; }
+      .hero-copy { max-width: 650px; }
+      .preview-shell { width: min(660px, 100%); margin-inline: auto; transform: none; }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .control-grid, .install-grid { grid-template-columns: 1fr; gap: 34px; }
+      .install-grid { gap: 27px; }
+      .spec { padding-inline: 16px; }
+    }
+    @media (max-width: 700px) {
+      .wrap { width: min(var(--max), calc(100% - 32px)); }
+      .nav { min-height: 66px; }
+      .nav-toggle { display: grid; place-items: center; }
+      .nav-links {
+        display: none; position: absolute; top: 65px; left: 0; right: 0; padding: 17px 22px 22px;
+        border-bottom: 1px solid var(--line); background: rgba(8,10,18,.97); flex-direction: column; align-items: stretch; gap: 0;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 12px 0; }
+      .nav-actions .button { display: none; }
+      .hero { padding: 72px 0 62px; }
+      h1 { font-size: clamp(48px, 13vw, 68px); }
+      .hero-copy { font-size: 15px; }
+      .preview-body { grid-template-columns: 89px 1fr; min-height: 280px; }
+      .preview-side { padding-inline: 6px; }
+      .preview-content { padding: 16px 11px; }
+      .module-row { padding: 9px 8px; }
+      .module-row small { max-width: 125px; }
+      .float-chip { right: 5px; bottom: -18px; }
+      .specs { grid-template-columns: 1fr 1fr; }
+      .spec { padding: 15px 8px; border-bottom: 1px solid var(--line); }
+      .spec:first-child { padding-left: 8px; }
+      .spec:nth-child(2) { border-right: 0; }
+      .spec:nth-child(3), .spec:nth-child(4) { border-bottom: 0; }
+      section { padding: 72px 0; }
+      .feature-grid { gap: 10px; }
+      .feature { min-height: 215px; padding: 17px; }
+      .feature-icon { margin-bottom: 20px; }
+      .control-demo-row { grid-template-columns: 75px 1fr auto; gap: 8px; }
+      .faq-grid { grid-template-columns: 1fr; }
+      .closing { padding: 32px 0 55px; }
+      .closing-card { padding: 36px 22px; }
+      .footer-row { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 390px) {
+      .feature-grid { grid-template-columns: 1fr; }
+      .feature { min-height: auto; }
+      .preview-status { font-size: 7px; }
+      .preview-body { grid-template-columns: 78px 1fr; }
+      .side-item { font-size: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="NEXUS home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 19V5h3l8 9V5h3v14h-3L8 10v9H5Z" fill="currentColor"/></svg></span>
+        NEXUS
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#interface">Interface</a>
+        <a href="#install">Install</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="button button-quiet" href="https://github.com/daemennoah73-cmd/NEXUS" target="_blank" rel="noreferrer">GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg></a>
+        <button class="nav-toggle" id="navToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="navLinks"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="wrap hero">
+      <div class="hero-grid">
+        <div class="reveal">
+          <div class="eyebrow"><span class="pulse"></span> Fabric client · Active development</div>
+          <h1>Make your<br>game feel <span>yours.</span></h1>
+          <p class="hero-copy">Meet NEXUS: a modular, client-side Minecraft experience bringing movement options, visual tools and quick controls together in one focused interface.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="https://github.com/daemennoah73-cmd/NEXUS/actions" target="_blank" rel="noreferrer">Explore latest builds <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+            <a class="button button-quiet" href="#features">Discover NEXUS</a>
+          </div>
+          <div class="hero-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg> Built for Minecraft Java Edition · Fabric</div>
+        </div>
+
+        <div class="preview-shell reveal" aria-label="Illustrative preview of the NEXUS ClickGUI">
+          <div class="preview-top">
+            <div class="preview-brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M5 19V5h3l8 9V5h3v14h-3L8 10v9H5Z" fill="currentColor"/></svg></span> NEXUS <span style="color:#687894;font-size:8px;letter-spacing:.1em">CLIENT</span></div>
+            <div class="preview-status">SYSTEM READY</div>
+          </div>
+          <div class="preview-body">
+            <aside class="preview-side">
+              <p class="side-label">CATEGORIES</p>
+              <div class="side-item">Combat <b>04</b></div>
+              <div class="side-item active">Visual <b>12</b></div>
+              <div class="side-item">Movement <b>14</b></div>
+              <div class="side-item">Player <b>03</b></div>
+              <div class="side-item">World <b>02</b></div>
+            </aside>
+            <div class="preview-content">
+              <div class="preview-heading"><div><strong>Visual modules</strong><small>Find your setup. Make it yours.</small></div><span class="tiny-pill">03 ACTIVE</span></div>
+              <div class="module-row"><div class="module-left"><span class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg></span><div><strong>Fullbright</strong><small>Brighten the world around you</small></div></div><span class="switch"></span></div>
+              <div class="module-row"><div class="module-left"><span class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5h14v14H5z"/><path d="M9 5V3m6 2V3M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2"/></svg></span><div><strong>Entity ESP</strong><small>Entity highlighting visuals</small></div></div><span class="switch"></span></div>
+              <div class="module-row"><div class="module-left"><span class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19 12 5l8 14"/><path d="M8 15h8"/></svg></span><div><strong>Target HUD</strong><small>Quick target information</small></div></div><span class="switch"></span></div>
+              <div class="module-row"><div class="module-left"><span class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16M12 4v16"/><circle cx="12" cy="12" r="8"/></svg></span><div><strong>Tracers</strong><small>See-through entity lines</small></div></div><span class="switch"></span></div>
+            </div>
+          </div>
+          <div class="preview-footer"><span>CLICKGUI / MODULE DECK</span><span>PREVIEW CONCEPT</span></div>
+          <div class="float-chip">MODULAR BY DESIGN <span>✦</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-strip">
+      <div class="wrap specs">
+        <div class="spec"><small>Game version</small><strong>Minecraft 26.4</strong></div>
+        <div class="spec"><small>Mod loader</small><strong>Fabric Loader 0.20.1</strong></div>
+        <div class="spec"><small>Runtime</small><strong>Java 25</strong></div>
+        <div class="spec"><small>Current version</small><strong>NEXUS 0.4.0 · Dev</strong></div>
+      </div>
+    </div>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="reveal">
+          <div class="section-kicker">Inside NEXUS</div>
+          <h2 class="section-title">A toolkit that stays<br>out of your way.</h2>
+          <p class="section-copy">A growing module library, organized into clear categories and controlled through a searchable ClickGUI. Features are being developed and tested incrementally.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature reveal">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8"/></svg></div>
+            <h3>Movement options</h3>
+            <p>Sprint, Speed, Step, Air Jump and other movement modules, with experimental behavior still being refined.</p>
+            <span class="tag">Movement</span>
+          </article>
+          <article class="feature reveal">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h18v14H3z"/><path d="M7 9h4m-4 4h8m-8 3h5"/></svg></div>
+            <h3>Visual HUD tools</h3>
+            <p>Coordinates, FPS, health, armor, speed, target details, durability and other on-screen information.</p>
+            <span class="tag">Visual</span>
+          </article>
+          <article class="feature reveal">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg></div>
+            <h3>Searchable ClickGUI</h3>
+            <p>Browse categories, search module names and descriptions, see active counts and toggle modules from one place.</p>
+            <span class="tag">Interface</span>
+          </article>
+          <article class="feature reveal">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18m-7-7 7 7 7-7"/><path d="M5 5h14"/></svg></div>
+            <h3>Client utilities</h3>
+            <p>Practical tools such as an Admin Tools screen, zoom and view controls, plus a modular client foundation.</p>
+            <span class="tag">Utilities</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="control-section" id="interface">
+      <div class="wrap control-grid">
+        <div class="control-card reveal" aria-label="Illustrative module search preview">
+          <div class="control-card-head"><strong>MODULE CONTROL</strong><span>INTERFACE PREVIEW</span></div>
+          <div class="control-demo">
+            <div class="control-demo-row"><label>Search</label><div class="fake-search">⌕ &nbsp; Search modules...</div><b>⌕</b></div>
+            <div class="control-demo-row"><label>Fullbright</label><div class="fake-search">Visual · Lighting</div><b class="check">ON</b></div>
+            <div class="control-demo-row"><label>Coordinates</label><div class="fake-search">Visual · HUD</div><b class="check">ON</b></div>
+            <div class="control-demo-row"><label>Zoom</label><div class="fake-search">Visual · Camera</div><b>OFF</b></div>
+            <div class="control-demo-row"><label>Speed</label><div class="fake-search">Movement · Experimental</div><b>OFF</b></div>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="section-kicker">Less menu hunting</div>
+          <h2 class="section-title">Find a module.<br>Flip a switch.</h2>
+          <p class="section-copy">NEXUS is centered around a custom ClickGUI: category navigation, module descriptions, search and a clear view of what is enabled. The site preview is illustrative; it is not a gameplay screenshot.</p>
+          <div class="side-copy-list">
+            <div class="side-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg>Browse modules by category instead of scrolling one long list.</div>
+            <div class="side-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg>Search names and descriptions to get to the right control faster.</div>
+            <div class="side-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg>See enabled-module counts and use a layout designed for quick interaction.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="install-section" id="install">
+      <div class="wrap install-grid">
+        <div class="reveal">
+          <div class="section-kicker">Get started</div>
+          <h2 class="section-title">Ready when<br>you are.</h2>
+          <p class="section-copy">NEXUS is distributed as a Fabric mod JAR. The project is in active development, so always choose a successful build and check its version requirements before installing.</p>
+          <div class="status-card">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 3.8 7.5v9L12 21l8.2-4.5v-9L12 3Z"/><path d="M12 8v5m0 3h.01"/></svg>
+            <p><strong>Development build notice</strong><br>CI confirms that the project compiles. It does not mean every feature has been validated in-game. Some movement modules are experimental.</p>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="steps">
+            <div class="step"><div class="step-num">01</div><div><h3>Install the requirements</h3><p>Use Minecraft Java 26.4, Fabric Loader 0.20.1 or newer within the project requirements, Fabric API for 26.4, and Java 25.</p></div></div>
+            <div class="step"><div class="step-num">02</div><div><h3>Choose a successful build</h3><p>Open the NEXUS Actions page, select the latest run marked successful, then download its NEXUS artifact.</p></div></div>
+            <div class="step"><div class="step-num">03</div><div><h3>Drop the JAR into your mods folder</h3><p>Place the downloaded mod JAR in the Minecraft instance's mods folder and launch that instance with Fabric.</p></div></div>
+          </div>
+          <div class="download-panel" style="margin-top:14px">
+            <h3>Get the latest build</h3>
+            <p>There is not yet a versioned public release. The Actions page hosts downloadable artifacts from successful builds.</p>
+            <div class="build-meta">
+              <div class="meta-cell"><small>Project version</small><strong>0.4.0 · Development</strong></div>
+              <div class="meta-cell"><small>Artifact source</small><strong>GitHub Actions</strong></div>
+            </div>
+            <a class="button button-primary" href="https://github.com/daemennoah73-cmd/NEXUS/actions" target="_blank" rel="noreferrer">Open build downloads <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+            <p class="download-foot">Versioned downloads will appear on the Releases page after a tagged release.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <div class="reveal">
+          <div class="section-kicker">Good to know</div>
+          <h2 class="section-title">A few quick answers.</h2>
+        </div>
+        <div class="faq-grid">
+          <details class="reveal"><summary>What is NEXUS?</summary><p>NEXUS is a client-side Minecraft Java mod for Fabric. It has a modular ClickGUI, movement modules, visual HUD tools and client utilities.</p></details>
+          <details class="reveal"><summary>Which versions does it need?</summary><p>The current project targets Minecraft 26.4, Fabric Loader 0.20.1, Fabric API 0.169.3+26.4 and Java 25. Check the repository before installing a newer build, as requirements can change.</p></details>
+          <details class="reveal"><summary>Are all features finished?</summary><p>No. NEXUS is actively being developed. Some movement experiments and visual features still need more in-game validation. A successful CI build only verifies compilation and packaging.</p></details>
+          <details class="reveal"><summary>Can Admin Tools bypass server permissions?</summary><p>No. Admin Tools sends ordinary commands as the local player. The server decides what is allowed; NEXUS does not grant operator privileges or bypass permissions.</p></details>
+          <details class="reveal"><summary>Is NEXUS affiliated with Mojang or Microsoft?</summary><p>No. NEXUS is an independent community project and is not affiliated with, endorsed by or sponsored by Mojang or Microsoft.</p></details>
+          <details class="reveal"><summary>Where can I see the source code?</summary><p>The project is open on GitHub. You can inspect the code, follow development and check build status from the repository and Actions page.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap closing">
+      <div class="closing-card reveal">
+        <h2>Make room for your own playstyle.</h2>
+        <p>Follow development, explore the source and try a successful NEXUS build when you're ready.</p>
+        <a class="button button-primary" href="https://github.com/daemennoah73-cmd/NEXUS" target="_blank" rel="noreferrer">Explore the project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div>
+        <a class="brand" href="#top"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M5 19V5h3l8 9V5h3v14h-3L8 10v9H5Z" fill="currentColor"/></svg></span>NEXUS</a>
+        <div class="footer-note" style="margin-top:10px">Independent Minecraft Fabric client · Version 0.4.0 · In active development</div>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/daemennoah73-cmd/NEXUS" target="_blank" rel="noreferrer">Source code</a>
+        <a href="https://github.com/daemennoah73-cmd/NEXUS/actions" target="_blank" rel="noreferrer">Builds</a>
+        <a href="https://github.com/daemennoah73-cmd/NEXUS/releases" target="_blank" rel="noreferrer">Releases</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById("navToggle");
+      var links = document.getElementById("navLinks");
+      if (toggle && links) {
+        toggle.addEventListener("click", function () {
+          var expanded = toggle.getAttribute("aria-expanded") === "true";
+          toggle.setAttribute("aria-expanded", String(!expanded));
+          toggle.setAttribute("aria-label", expanded ? "Open navigation" : "Close navigation");
+          links.classList.toggle("open", !expanded);
+        });
+        links.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            links.classList.remove("open");
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.setAttribute("aria-label", "Open navigation");
+          });
+        });
+      }
+
+      var items = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        items.forEach(function (item) { observer.observe(item); });
+      } else {
+        items.forEach(function (item) { item.classList.add("visible"); });
+      }
+    })();
+  </script>
+</body>
+</html>
