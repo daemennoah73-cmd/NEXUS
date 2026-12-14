@@ -19,7 +19,7 @@
 
 The project has moved beyond the original **0.2.0 scaffold**. Current work includes:
 
-- **Modular client core:** module base class, categories, registry, and an upgraded ClickGUI with a category sidebar, module counts, and paging for large categories.
+- **Modular client core:** module base class, categories, registry, and an upgraded ClickGUI with a category sidebar, active-module counts, searchable module names/descriptions, animated panel reveal, hover states, and paging for large categories.
 - **Movement:** sprint, speed, flight, jumps, strafing, step and other movement experiments.
 - **Visual:** Fullbright, Zoom, FOV Lock, No View Bobbing, Coordinates HUD, Chunk Coordinates HUD, World Info HUD, Velocity HUD, Rotation HUD, Target HUD, Totem Counter, Entity ESP, Tracers, FPS Counter, Health HUD, Speed HUD, Armor HUD, Item Durability HUD, Held Items HUD, Potion Effects HUD, and Attack Cooldown HUD.
 - **Player utilities:** client-side Admin Tools screen and command field.
@@ -36,7 +36,7 @@ Some movement experiments are still being developed. The unfinished No Web toggl
 
 ## Get build artifacts
 
-Open [GitHub Actions](https://github.com/daemennoah73-cmd/NEXUS/actions), select a **successful** build, and download its `nexus-...` artifact. The newest commit may still be building or may fail, so use an artifact only after its workflow run succeeds.
+Open [GitHub Actions](https://github.com/daemennoah73-cmd/NEXUS/actions), select a **successful** build, and download its `nexus-...` artifact. For a public versioned download, push a version tag such as `v0.4.1`; the workflow builds the JAR and publishes it as a GitHub Release automatically. The newest commit may still be building or may fail, so use an artifact only after its workflow run succeeds.
 
 ## Admin Tools permissions
 
