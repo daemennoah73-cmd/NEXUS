@@ -18,7 +18,7 @@ public final class SpeedHudModule extends Module {
 
     private static void render(GuiGraphicsExtractor graphics) {
         Minecraft client = Minecraft.getInstance();
-        if (instance == null || !instance.isEnabled() || client.player == null || client.gui.hud.isHidden()) return;
+        if (instance == null || !instance.isEnabled() || !HudModule.isMasterEnabled() || client.player == null || client.gui.hud.isHidden()) return;
         var velocity = client.player.getDeltaMovement();
         double blocksPerSecond = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z) * 20.0;
         graphics.text(client.font, String.format("Speed: %.2f m/s", blocksPerSecond),
