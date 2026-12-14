@@ -2,7 +2,7 @@ package dev.nexus.client.module;
 
 import java.util.Objects;
 
-public final class NumberSetting {
+public final class NumberSetting implements Setting {
     private final String name;
     private final String description;
     private final double min;
@@ -24,8 +24,8 @@ public final class NumberSetting {
         setValue(defaultValue);
     }
 
-    public String name() { return name; }
-    public String description() { return description; }
+    @Override public String name() { return name; }
+    @Override public String description() { return description; }
     public double value() { return value; }
     public double min() { return min; }
     public double max() { return max; }
