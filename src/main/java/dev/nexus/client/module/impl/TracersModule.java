@@ -1,7 +1,10 @@
 package dev.nexus.client.module.impl;
 
+import dev.nexus.client.module.BooleanSetting;
+import dev.nexus.client.module.ModeSetting;
 import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
+import dev.nexus.client.module.NumberSetting;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.gizmos.Gizmos;
@@ -10,12 +13,20 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.List;
+
 public final class TracersModule extends Module {
     private static TracersModule instance;
-    private static final double MAX_DISTANCE_SQUARED = 48.0 * 48.0;
+    private final NumberSetting range =
+            addNumberSetting("Render range", "Maximum distance for tracer lines.", 48, 8, 128, 8);
+    private final ModeSetting targets =
+            addModeSetting("Target filter", "Choose which entities receive tracer lines.",
+                    List.of("All", "Players", "Hostiles", "Passive"), "All");
+    private final BooleanSetting showInvisible =
+            addBooleanSetting("Show invisible", "Include invisible living entities.", true);
 
     public TracersModule() {
-        super("Tracers", "Draws bright lines from your eye position to nearby living entities, including invisible ones.", ModuleCategory.VISUAL);
+        super("Tracers", "Draws bright lines from your eye position to selected nearby entities.", ModuleCategory.VISUAL);
         instance = this;
         LevelRenderEvents.BEFORE_GIZMOS.register(context -> render());
     }
@@ -27,15 +38,27 @@ public final class TracersModule extends Module {
         }
 
         var start = client.player.getEyePosition();
+        double maxDistanceSquared = instance.range.value() * instance.range.value();
+        String filter = instance.targets.value();
+
         for (Entity entity : client.level.entitiesForRendering()) {
             if (!(entity instanceof LivingEntity living) || entity == client.player || entity.isRemoved()
-                    || !living.isAlive() || client.player.distanceToSqr(entity) > MAX_DISTANCE_SQUARED) {
+                    || !living.isAlive() || client.player.distanceToSqr(entity) > maxDistanceSquared
+                    || (!instance.showInvisible.value() && entity.isInvisible())) {
+                continue;
+            }
+
+            boolean player = entity instanceof Player;
+            boolean hostile = entity instanceof Monster;
+            if (("Players".equals(filter) && !player)
+                    || ("Hostiles".equals(filter) && !hostile)
+                    || ("Passive".equals(filter) && (player || hostile))) {
                 continue;
             }
 
             int color = entity.isInvisible() ? 0xFFB58CFF
-                    : entity instanceof Player ? 0xFF45C8FF
-                    : entity instanceof Monster ? 0xFFFF626E
+                    : player ? 0xFF45C8FF
+                    : hostile ? 0xFFFF626E
                     : 0xFF67DDA8;
             var end = entity.position().add(0.0, entity.getBbHeight() * 0.5, 0.0);
             Gizmos.line(start, end, color, 2.0F).setAlwaysOnTop();
