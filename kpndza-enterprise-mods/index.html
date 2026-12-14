@@ -141,7 +141,7 @@ async function init(){$('year').textContent=new Date().getFullYear();await authI
   const pages=new Set(['homePage','modsPage','detailPage','suggestionsPage','profilePage','adminPage']);
   const mutations=new MutationObserver(records=>records.forEach(record=>{
     if(record.type==='childList')record.addedNodes.forEach(revealRoot);
-    if(record.type==='attributes'&&pages.has(record.target.id)&&record.oldValue?.split(/\\s+/).includes('hidden')&&!record.target.classList.contains('hidden')){
+    if(record.type==='attributes'&&pages.has(record.target.id)&&record.oldValue?.split(/\s+/).includes('hidden')&&!record.target.classList.contains('hidden')){
       const page=record.target;page.classList.remove('page-arrive');void page.offsetWidth;page.classList.add('page-arrive');window.setTimeout(()=>page.classList.remove('page-arrive'),600);
       revealRoot(page);
     }
