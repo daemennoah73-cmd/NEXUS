@@ -95,13 +95,24 @@ public final class ClickGui {
 
             int categoryTop = panelTop + 66;
             int categoryBottom = footerY - 38;
-            int categoryCount = ModuleCategory.values().length;
-            int categoryStep = Math.max(27, Math.min(33,
-                    (categoryBottom - categoryTop) / Math.max(1, categoryCount)));
-            for (ModuleCategory category : ModuleCategory.values()) {
+            ModuleCategory[] categories = ModuleCategory.values();
+            int categoryCount = categories.length;
+            int availableCategoryHeight = Math.max(1, categoryBottom - categoryTop);
+            int categoryColumns = availableCategoryHeight < categoryCount * 30 ? 2 : 1;
+            int categoryRows = (categoryCount + categoryColumns - 1) / categoryColumns;
+            int categoryStep = Math.max(1, Math.min(33, availableCategoryHeight / categoryRows));
+            int categoryGap = 6;
+            int categoryWidth = categoryColumns == 1 ? sidebar - 28
+                    : (sidebar - 28 - categoryGap) / 2;
+            for (int index = 0; index < categoryCount; index++) {
+                ModuleCategory category = categories[index];
                 int count = NexusClient.modules().inCategory(category).size();
+                int categoryColumn = index / categoryRows;
+                int categoryRow = index % categoryRows;
+                int categoryX = panelLeft + 14 + categoryColumn * (categoryWidth + categoryGap);
+                int categoryY = categoryTop + categoryRow * categoryStep;
                 addRenderableWidget(new NexusButton(
-                        panelLeft + 14, categoryTop, sidebar - 28, Math.min(27, categoryStep - 2),
+                        categoryX, categoryY, categoryWidth, Math.max(12, categoryStep - 2),
                         shortName(category), String.valueOf(count),
                         () -> selected == category,
                         () -> {
@@ -111,7 +122,6 @@ public final class ClickGui {
                         },
                         0xFF7C8CFF, false, false
                 ));
-                categoryTop += categoryStep;
             }
 
             int resetWidth = 48;
@@ -151,7 +161,8 @@ public final class ClickGui {
 
             int start = scrollRow * columns;
             int end = Math.min(modules.size(), start + rowsPerPage * columns);
-            int cardWidth = Math.max(88, (contentWidth - (columns - 1) * 9) / columns);
+            int cardAreaWidth = Math.max(88, contentWidth - (totalRows > rowsPerPage ? 10 : 0));
+            int cardWidth = Math.max(88, (cardAreaWidth - (columns - 1) * 9) / columns);
             for (int index = start; index < end; index++) {
                 Module module = modules.get(index);
                 int local = index - start;
