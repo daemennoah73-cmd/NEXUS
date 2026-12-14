@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Base64;
 import java.util.Properties;
 
@@ -79,14 +80,30 @@ public final class SettingsManager {
             }
         }
 
+        Path temporaryFile = null;
         try {
             Files.createDirectories(FILE.getParent());
-            try (OutputStream output = Files.newOutputStream(FILE)) {
+            temporaryFile = Files.createTempFile(FILE.getParent(), "nexus-", ".tmp");
+            try (OutputStream output = Files.newOutputStream(temporaryFile)) {
                 properties.store(output, "NEXUS client settings");
+            }
+
+            try {
+                Files.move(temporaryFile, FILE, StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException atomicMoveException) {
+                Files.move(temporaryFile, FILE, StandardCopyOption.REPLACE_EXISTING);
             }
             NexusClient.LOGGER.info("Saved NEXUS settings to {}.", FILE);
         } catch (IOException exception) {
             NexusClient.LOGGER.error("Could not save NEXUS settings.", exception);
+            if (temporaryFile != null) {
+                try {
+                    Files.deleteIfExists(temporaryFile);
+                } catch (IOException cleanupException) {
+                    exception.addSuppressed(cleanupException);
+                }
+            }
         }
     }
 
