@@ -15,7 +15,7 @@ public final class TracersModule extends Module {
     private static final double MAX_DISTANCE_SQUARED = 48.0 * 48.0;
 
     public TracersModule() {
-        super("Tracers", "Draws bright, see-through lines from your eye position to nearby living entities.", ModuleCategory.VISUAL);
+        super("Tracers", "Draws bright lines from your eye position to nearby living entities, including invisible ones.", ModuleCategory.VISUAL);
         instance = this;
         LevelRenderEvents.BEFORE_GIZMOS.register(context -> render());
     }
@@ -28,12 +28,13 @@ public final class TracersModule extends Module {
 
         var start = client.player.getEyePosition();
         for (Entity entity : client.level.entitiesForRendering()) {
-            if (!(entity instanceof LivingEntity) || entity == client.player || entity.isRemoved()
-                    || client.player.distanceToSqr(entity) > MAX_DISTANCE_SQUARED) {
+            if (!(entity instanceof LivingEntity living) || entity == client.player || entity.isRemoved()
+                    || !living.isAlive() || client.player.distanceToSqr(entity) > MAX_DISTANCE_SQUARED) {
                 continue;
             }
 
-            int color = entity instanceof Player ? 0xFF45C8FF
+            int color = entity.isInvisible() ? 0xFFB58CFF
+                    : entity instanceof Player ? 0xFF45C8FF
                     : entity instanceof Monster ? 0xFFFF626E
                     : 0xFF67DDA8;
             var end = entity.position().add(0.0, entity.getBbHeight() * 0.5, 0.0);
