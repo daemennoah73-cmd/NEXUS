@@ -29,7 +29,7 @@ public final class TotemCounterHudModule extends Module {
         }
 
         int count = 0;
-        for (ItemStack stack : client.player.getInventory().items) {
+        for (ItemStack stack : client.player.getInventory().getNonEquipmentItems()) {
             if (stack.is(Items.TOTEM_OF_UNDYING)) {
                 count += stack.getCount();
             }
