@@ -3,6 +3,8 @@ package dev.nexus.client;
 import dev.nexus.client.admin.AdminTools;
 import dev.nexus.client.gui.ClickGui;
 import dev.nexus.client.module.ModuleRegistry;
+import dev.nexus.client.module.SettingsManager;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import dev.nexus.client.module.impl.HudModule;
 import dev.nexus.client.module.impl.SpeedModule;
 import dev.nexus.client.module.impl.FlightModule;
@@ -112,6 +114,8 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new DolphinModule());
         modules.register(new NoFallModule());
         modules.register(new HighJumpModule());
+        SettingsManager.load(modules);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> SettingsManager.save(modules));
         AdminTools.initialize();
         ClickGui.initialize();
 
