@@ -6,6 +6,9 @@ import dev.nexus.client.admin.AdminToolsScreen;
 import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
 import dev.nexus.client.module.NumberSetting;
+import dev.nexus.client.module.BooleanSetting;
+import dev.nexus.client.module.ModeSetting;
+import dev.nexus.client.module.Setting;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
@@ -317,22 +320,45 @@ public final class ClickGui {
                         0xFF6D819E, false, false));
             }
 
-            for (NumberSetting setting : module.settings()) {
+            for (Setting setting : module.settings()) {
                 int controlWidth = 42;
                 int valueWidth = Math.max(100, panelWidth - controlWidth * 2 - 16);
-                addRenderableWidget(new NexusButton(left, rowY, controlWidth, 32,
-                        "−", "", () -> false, () -> {
-                            setting.decrease();
-                            rebuildWidgets();
-                        }, 0xFF7C8CFF, false, false));
-                addRenderableWidget(new NexusButton(left + controlWidth + 8, rowY, valueWidth, 32,
-                        setting.name() + "  /  " + setting.displayValue(), "",
-                        () -> false, () -> {}, 0xFF6ED6B2, false, false));
-                addRenderableWidget(new NexusButton(left + controlWidth + 16 + valueWidth,
-                        rowY, controlWidth, 32, "+", "", () -> false, () -> {
-                            setting.increase();
-                            rebuildWidgets();
-                        }, 0xFF7C8CFF, false, false));
+                if (setting instanceof NumberSetting number) {
+                    addRenderableWidget(new NexusButton(left, rowY, controlWidth, 32,
+                            "−", "", () -> false, () -> {
+                                number.decrease();
+                                rebuildWidgets();
+                            }, 0xFF7C8CFF, false, false));
+                    addRenderableWidget(new NexusButton(left + controlWidth + 8, rowY, valueWidth, 32,
+                            number.name() + "  /  " + number.displayValue(), number.description(),
+                            () -> false, () -> {}, 0xFF6ED6B2, false, false));
+                    addRenderableWidget(new NexusButton(left + controlWidth + 16 + valueWidth,
+                            rowY, controlWidth, 32, "+", "", () -> false, () -> {
+                                number.increase();
+                                rebuildWidgets();
+                            }, 0xFF7C8CFF, false, false));
+                } else if (setting instanceof BooleanSetting toggle) {
+                    addRenderableWidget(new NexusButton(left, rowY, panelWidth, 32,
+                            toggle.name(), toggle.value() ? "ON" : "OFF",
+                            toggle::value, () -> {
+                                toggle.toggle();
+                                rebuildWidgets();
+                            }, 0xFF6ED6B2, false, false));
+                } else if (setting instanceof ModeSetting mode) {
+                    addRenderableWidget(new NexusButton(left, rowY, controlWidth, 32,
+                            "‹", "", () -> false, () -> {
+                                mode.previous();
+                                rebuildWidgets();
+                            }, 0xFF7C8CFF, false, false));
+                    addRenderableWidget(new NexusButton(left + controlWidth + 8, rowY, valueWidth, 32,
+                            mode.name() + "  /  " + mode.value(), mode.description(),
+                            () -> false, () -> {}, 0xFF6ED6B2, false, false));
+                    addRenderableWidget(new NexusButton(left + controlWidth + 16 + valueWidth,
+                            rowY, controlWidth, 32, "›", "", () -> false, () -> {
+                                mode.next();
+                                rebuildWidgets();
+                            }, 0xFF7C8CFF, false, false));
+                }
                 rowY += 42;
             }
 
