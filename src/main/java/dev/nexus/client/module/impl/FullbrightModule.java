@@ -6,6 +6,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 public final class FullbrightModule extends Module {
     private Double previousGamma;
+    private final dev.nexus.client.module.NumberSetting gamma =
+            addNumberSetting("Brightness", "Gamma level while Fullbright is enabled.", 16, 1, 16, 1);
 
     public FullbrightModule() {
         super("Fullbright", "Raises the game's gamma while enabled.", ModuleCategory.VISUAL);
@@ -13,7 +15,7 @@ public final class FullbrightModule extends Module {
             if (client.options == null) return;
             if (isEnabled()) {
                 if (previousGamma == null) previousGamma = client.options.gamma().get();
-                client.options.gamma().set(16.0);
+                client.options.gamma().set(gamma.value());
             } else if (previousGamma != null) {
                 client.options.gamma().set(previousGamma);
                 previousGamma = null;
