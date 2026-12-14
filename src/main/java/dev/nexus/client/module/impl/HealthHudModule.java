@@ -18,7 +18,7 @@ public final class HealthHudModule extends Module {
 
     private static void render(GuiGraphicsExtractor graphics) {
         Minecraft client = Minecraft.getInstance();
-        if (instance == null || !instance.isEnabled() || client.player == null || client.gui.hud.isHidden()) return;
+        if (instance == null || !instance.isEnabled() || !HudModule.isMasterEnabled() || client.player == null || client.gui.hud.isHidden()) return;
         var player = client.player;
         graphics.text(client.font, String.format("Health: %.1f / %.1f", player.getHealth(), player.getMaxHealth()),
                 8, 48, 0xFFFF7777, true);
