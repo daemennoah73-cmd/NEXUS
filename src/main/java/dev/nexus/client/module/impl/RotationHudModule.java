@@ -21,7 +21,7 @@ public final class RotationHudModule extends Module {
 
     private static void render(GuiGraphicsExtractor graphics) {
         Minecraft client = Minecraft.getInstance();
-        if (instance == null || !instance.isEnabled() || client.player == null || client.gui.hud.isHidden()) {
+        if (instance == null || !instance.isEnabled() || !HudModule.isMasterEnabled() || client.player == null || client.gui.hud.isHidden()) {
             return;
         }
 
