@@ -47,25 +47,31 @@ public final class ShieldBreakerModule extends Module {
         }
 
         int selected = trackedPlayer.getInventory().getSelectedSlot();
+        int bestSlot = -1;
+        int bestScore = -1;
         for (int slot = 0; slot < 9; slot++) {
-            if (isAxe(trackedPlayer.getInventory().getItem(slot))) {
-                if (slot != selected) {
-                    previousSlot = selected;
-                    axeSlot = slot;
-                    trackedPlayer.getInventory().setSelectedSlot(slot);
-                }
-                return;
+            int score = axeScore(trackedPlayer.getInventory().getItem(slot));
+            if (score > bestScore) {
+                bestScore = score;
+                bestSlot = slot;
             }
+        }
+
+        if (bestSlot >= 0 && bestSlot != selected) {
+            previousSlot = selected;
+            axeSlot = bestSlot;
+            trackedPlayer.getInventory().setSelectedSlot(bestSlot);
         }
     }
 
-    private boolean isAxe(net.minecraft.world.item.ItemStack stack) {
-        return stack.is(net.minecraft.world.item.Items.WOODEN_AXE)
-                || stack.is(net.minecraft.world.item.Items.STONE_AXE)
-                || stack.is(net.minecraft.world.item.Items.IRON_AXE)
-                || stack.is(net.minecraft.world.item.Items.GOLDEN_AXE)
-                || stack.is(net.minecraft.world.item.Items.DIAMOND_AXE)
-                || stack.is(net.minecraft.world.item.Items.NETHERITE_AXE);
+    private int axeScore(net.minecraft.world.item.ItemStack stack) {
+        if (stack.is(net.minecraft.world.item.Items.NETHERITE_AXE)) return 6;
+        if (stack.is(net.minecraft.world.item.Items.DIAMOND_AXE)) return 5;
+        if (stack.is(net.minecraft.world.item.Items.IRON_AXE)) return 4;
+        if (stack.is(net.minecraft.world.item.Items.STONE_AXE)) return 3;
+        if (stack.is(net.minecraft.world.item.Items.GOLDEN_AXE)) return 2;
+        if (stack.is(net.minecraft.world.item.Items.WOODEN_AXE)) return 1;
+        return -1;
     }
 
     private void restorePreviousSlot() {
