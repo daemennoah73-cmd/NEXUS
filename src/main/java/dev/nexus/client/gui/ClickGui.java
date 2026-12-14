@@ -52,7 +52,7 @@ public final class ClickGui {
         private static final int CARD_GAP = 6;
 
         private ModuleCategory selected = ModuleCategory.MOVEMENT;
-        private int page;
+        private int scrollRow;
         private int panelLeft;
         private int panelTop;
         private int panelWidth;
@@ -63,7 +63,7 @@ public final class ClickGui {
         private int footerY;
         private int rowsPerPage;
         private int columns;
-        private int pageCount;
+        private int totalRows;
         private int visibleModuleCount;
         private String searchQuery = "";
         private EditBox searchField;
@@ -106,7 +106,7 @@ public final class ClickGui {
                         () -> selected == category,
                         () -> {
                             selected = category;
-                            page = 0;
+                            scrollRow = 0;
                             rebuildWidgets();
                         },
                         0xFF7C8CFF, false, false
@@ -146,12 +146,11 @@ public final class ClickGui {
                             || module.description().toLowerCase(Locale.ROOT).contains(needle))
                     .toList());
             visibleModuleCount = modules.size();
-            int pageSize = Math.max(1, rowsPerPage * columns);
-            pageCount = Math.max(1, (modules.size() + pageSize - 1) / pageSize);
-            page = Math.max(0, Math.min(page, pageCount - 1));
+            totalRows = Math.max(1, (modules.size() + columns - 1) / columns);
+            scrollRow = Math.max(0, Math.min(scrollRow, Math.max(0, totalRows - rowsPerPage)));
 
-            int start = page * pageSize;
-            int end = Math.min(modules.size(), start + pageSize);
+            int start = scrollRow * columns;
+            int end = Math.min(modules.size(), start + rowsPerPage * columns);
             int cardWidth = Math.max(88, (contentWidth - (columns - 1) * 9) / columns);
             for (int index = start; index < end; index++) {
                 Module module = modules.get(index);
@@ -188,28 +187,30 @@ public final class ClickGui {
                     () -> Minecraft.getInstance().setScreenAndShow(new AdminToolsScreen()),
                     0xFF66CDAA, false, false));
 
-            int navWidth = 62;
-            int pageWidth = 70;
-            int navGap = 6;
             int closeWidth = 82;
             int closeX = panelLeft + panelWidth - closeWidth - 14;
-            int nextX = closeX - navGap - navWidth;
-            int pageX = nextX - navGap - pageWidth;
-            int prevX = pageX - navGap - navWidth;
-            addRenderableWidget(new NexusButton(prevX, footerY, navWidth, 26,
-                    "PREV", "", () -> page > 0,
-                    () -> { if (page > 0) { page--; rebuildWidgets(); } },
-                    0xFF7C8CFF, false, false));
-            addRenderableWidget(new NexusButton(pageX, footerY, pageWidth, 26,
-                    (page + 1) + " / " + pageCount, "", () -> false, () -> {},
-                    0xFF7C8CFF, false, false));
-            addRenderableWidget(new NexusButton(nextX, footerY, navWidth, 26,
-                    "NEXT", "", () -> page + 1 < pageCount,
-                    () -> { if (page + 1 < pageCount) { page++; rebuildWidgets(); } },
-                    0xFF7C8CFF, false, false));
             addRenderableWidget(new NexusButton(closeX, footerY, closeWidth, 26,
                     "CLOSE", "ESC", () -> false, this::onClose,
                     0xFFFF8B8B, false, false));
+        }
+
+        @Override
+        public boolean mouseScrolled(double mouseX, double mouseY,
+                                     double horizontalAmount, double verticalAmount) {
+            int contentBottom = footerY - 12;
+            if (mouseX >= contentLeft && mouseX <= contentLeft + contentWidth
+                    && mouseY >= contentTop && mouseY <= contentBottom
+                    && totalRows > rowsPerPage) {
+                int maxScroll = totalRows - rowsPerPage;
+                int next = Math.max(0, Math.min(maxScroll,
+                        scrollRow - (int) Math.signum(verticalAmount)));
+                if (next != scrollRow) {
+                    scrollRow = next;
+                    rebuildWidgets();
+                }
+                return true;
+            }
+            return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
         }
 
         private void drawPanel(GuiGraphicsExtractor graphics) {
@@ -256,11 +257,26 @@ public final class ClickGui {
                 graphics.text(font, "NO MATCHES  /  TRY ANOTHER SEARCH",
                         contentLeft + 12, contentTop + 18, 0xFF9EACC4, true);
             }
+            if (totalRows > rowsPerPage) {
+                int trackX = contentLeft + contentWidth - 4;
+                int trackTop = contentTop;
+                int trackHeight = Math.max(1, footerY - 12 - contentTop);
+                int thumbHeight = Math.max(18, trackHeight * rowsPerPage / totalRows);
+                int maxScroll = totalRows - rowsPerPage;
+                int thumbTravel = trackHeight - thumbHeight;
+                int thumbY = trackTop + (maxScroll == 0 ? 0
+                        : thumbTravel * scrollRow / maxScroll);
+                graphics.fill(trackX, trackTop, trackX + 3, trackTop + trackHeight, 0x70495B74);
+                graphics.fill(trackX, thumbY, trackX + 3, thumbY + thumbHeight, 0xFF7C8CFF);
+            }
 
             graphics.horizontalLine(panelLeft + 14, footerY - 8,
                     panelLeft + panelWidth - 14, 0xFF2B3A50);
-            graphics.text(font, "G  OPEN/CLOSE     ESC  CLOSE",
-                    panelLeft + 16, footerY - 19, 0xFF74849C, true);
+            String browseHint = totalRows > rowsPerPage
+                    ? "SCROLL TO BROWSE  ·  " + (scrollRow + 1) + "-" +
+                      Math.min(totalRows, scrollRow + rowsPerPage) + " / " + totalRows + " ROWS"
+                    : "G  OPEN/CLOSE     ESC  CLOSE";
+            graphics.text(font, browseHint, panelLeft + 16, footerY - 19, 0xFF74849C, true);
             graphics.text(font, "NEXUS  /  26.4",
                     panelLeft + panelWidth - font.width("NEXUS  /  26.4") - 18,
                     footerY - 19, 0xFF74849C, true);
@@ -273,13 +289,13 @@ public final class ClickGui {
 
         private void applySearch() {
             searchQuery = searchField == null ? "" : searchField.getValue().trim();
-            page = 0;
+            scrollRow = 0;
             rebuildWidgets();
         }
 
         private void clearSearch() {
             searchQuery = "";
-            page = 0;
+            scrollRow = 0;
             rebuildWidgets();
         }
 
