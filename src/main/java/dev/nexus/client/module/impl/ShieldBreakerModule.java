@@ -57,7 +57,7 @@ public final class ShieldBreakerModule extends Module {
             }
         }
 
-        if (bestSlot >= 0 && bestSlot != selected) {
+        if (bestScore > 0 && bestSlot >= 0 && bestSlot != selected) {
             previousSlot = selected;
             axeSlot = bestSlot;
             trackedPlayer.getInventory().setSelectedSlot(bestSlot);
