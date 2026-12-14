@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.phys.EntityHitResult;
 
 public final class ShieldBreakerModule extends Module {
@@ -49,7 +48,7 @@ public final class ShieldBreakerModule extends Module {
 
         int selected = trackedPlayer.getInventory().getSelectedSlot();
         for (int slot = 0; slot < 9; slot++) {
-            if (trackedPlayer.getInventory().getItem(slot).getItem() instanceof AxeItem) {
+            if (isAxe(trackedPlayer.getInventory().getItem(slot))) {
                 if (slot != selected) {
                     previousSlot = selected;
                     axeSlot = slot;
@@ -58,6 +57,15 @@ public final class ShieldBreakerModule extends Module {
                 return;
             }
         }
+    }
+
+    private boolean isAxe(net.minecraft.world.item.ItemStack stack) {
+        return stack.is(net.minecraft.world.item.Items.WOODEN_AXE)
+                || stack.is(net.minecraft.world.item.Items.STONE_AXE)
+                || stack.is(net.minecraft.world.item.Items.IRON_AXE)
+                || stack.is(net.minecraft.world.item.Items.GOLDEN_AXE)
+                || stack.is(net.minecraft.world.item.Items.DIAMOND_AXE)
+                || stack.is(net.minecraft.world.item.Items.NETHERITE_AXE);
     }
 
     private void restorePreviousSlot() {
