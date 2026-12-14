@@ -29,6 +29,7 @@ import dev.nexus.client.module.impl.WaterWalkModule;
 import dev.nexus.client.module.impl.SpiderModule;
 import dev.nexus.client.module.impl.WallClimbModule;
 import dev.nexus.client.module.impl.AntiKnockbackModule;
+import dev.nexus.client.module.impl.ShieldBreakerModule;
 import dev.nexus.client.module.impl.BoatFlyModule;
 import dev.nexus.client.module.impl.EntityFlyModule;
 import dev.nexus.client.module.impl.NoSlowModule;
@@ -104,6 +105,7 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new SpiderModule());
         modules.register(new WallClimbModule());
         modules.register(new AntiKnockbackModule());
+        modules.register(new ShieldBreakerModule());
         modules.register(new BoatFlyModule());
         modules.register(new EntityFlyModule());
         modules.register(new NoSlowModule());
