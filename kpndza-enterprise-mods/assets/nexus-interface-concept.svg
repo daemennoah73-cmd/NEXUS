@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="title desc">
+<title id="title">NEXUS client interface concept</title>
+<desc id="desc">An original animated concept illustration of a dark desktop client interface with luminous teal accents, modular panels and a stylized abstract game scene. This is promotional concept artwork, not an in-game screenshot.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#1b303a"/><stop offset=".52" stop-color="#111c25"/><stop offset="1" stop-color="#0b1219"/></linearGradient>
+ <linearGradient id="glass" x2="0.9" y2="1"><stop stop-color="#223842" stop-opacity=".97"/><stop offset="1" stop-color="#111c25" stop-opacity=".98"/></linearGradient>
+ <linearGradient id="teal" x2="1" y2="1"><stop stop-color="#b2f6e8"/><stop offset=".48" stop-color="#79d8c6"/><stop offset="1" stop-color="#4f9e96"/></linearGradient>
+ <linearGradient id="beam" x2="1"><stop stop-color="#74d9c6" stop-opacity="0"/><stop offset=".5" stop-color="#9af0dc" stop-opacity=".7"/><stop offset="1" stop-color="#74d9c6" stop-opacity="0"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#59c7b2" stop-opacity=".28"/><stop offset="1" stop-color="#59c7b2" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#9cdccc" stroke-opacity=".075" stroke-width="1"/></pattern>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="18"/><feOffset dy="18"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <clipPath id="sceneClip"><rect x="310" y="220" width="550" height="270" rx="14"/></clipPath>
+</defs>
+<rect width="960" height="720" rx="34" fill="url(#bg)"/>
+<rect width="960" height="720" rx="34" fill="url(#grid)"/>
+<circle cx="720" cy="275" r="360" fill="url(#halo)"/>
+<g fill="none" stroke="#8fe8d5" stroke-opacity=".16">
+ <circle cx="745" cy="310" r="250" stroke-width="1" stroke-dasharray="4 12" class="orbit orbit-a"/>
+ <circle cx="745" cy="310" r="302" stroke-width="1" stroke-dasharray="2 16" class="orbit orbit-b"/>
+</g>
+<g class="spark" fill="#a9f4e3" filter="url(#glow)"><circle cx="857" cy="125" r="3"/><circle cx="175" cy="525" r="2"/><circle cx="790" cy="600" r="2.5"/></g>
+<g filter="url(#shadow)">
+ <rect x="82" y="72" width="796" height="570" rx="24" fill="#081117" stroke="#6b9b9580" stroke-width="1.5"/>
+ <rect x="83" y="73" width="794" height="53" rx="23" fill="#1a2a33"/>
+ <path d="M83 106V126H877V106" fill="#1a2a33"/>
+ <rect x="105" y="89" width="27" height="27" rx="7" fill="#1f4948" stroke="#7ee0cc" stroke-opacity=".6"/>
+ <path d="M112 108V97h7l5 5v6h-12" fill="none" stroke="#baf8ea" stroke-width="1.8" stroke-linejoin="round"/>
+ <text x="144" y="101" fill="#e9f5f2" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="800" letter-spacing="2">NEXUS</text>
+ <text x="144" y="114" fill="#86a8a6" font-family="Inter,Arial,sans-serif" font-size="7" letter-spacing="2.4">CLIENT CONCEPT</text>
+ <circle cx="807" cy="99" r="4" fill="#78d8c4"/><text x="819" y="103" fill="#95b5b2" font-family="Inter,Arial,sans-serif" font-size="9">VISUAL STUDY</text>
+ <rect x="102" y="145" width="176" height="472" rx="14" fill="#101b23" stroke="#38515a"/>
+ <text x="123" y="175" fill="#71918f" font-family="Inter,Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="2">WORKSPACE</text>
+ <rect x="115" y="194" width="150" height="39" rx="8" fill="#23413f" stroke="#67cbbb" stroke-opacity=".7"/>
+ <rect x="126" y="207" width="13" height="13" rx="3" fill="#79d8c5"/><path d="M129 213h7m-3.5-3.5v7" stroke="#12332f" stroke-width="1.3"/>
+ <text x="149" y="218" fill="#d7f7ee" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="700">Overview</text>
+ <g font-family="Inter,Arial,sans-serif" font-size="10" fill="#91aaa9">
+  <g><rect x="126" y="251" width="13" height="13" rx="3" fill="#263a43"/><path d="M129 255h7m-7 4h7" stroke="#80b8ae"/><text x="149" y="262">Visual tools</text></g>
+  <g><rect x="126" y="292" width="13" height="13" rx="3" fill="#263a43"/><circle cx="132.5" cy="298.5" r="3" stroke="#80b8ae" fill="none"/><text x="149" y="303">Interface</text></g>
+  <g><rect x="126" y="333" width="13" height="13" rx="3" fill="#263a43"/><path d="M129 339l3-3 4 5" stroke="#80b8ae" fill="none"/><text x="149" y="344">Modules</text></g>
+ </g>
+ <path d="M119 374H260" stroke="#2b4149"/>
+ <text x="123" y="400" fill="#71918f" font-family="Inter,Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="2">QUICK ACCESS</text>
+ <rect x="121" y="416" width="137" height="48" rx="8" fill="#172832" stroke="#2d4750"/>
+ <circle cx="139" cy="440" r="5" fill="#76d5c2" opacity=".85"/><text x="153" y="437" fill="#d5e7e3" font-family="Inter,Arial,sans-serif" font-size="9">Client settings</text><text x="153" y="450" fill="#708e90" font-family="Inter,Arial,sans-serif" font-size="8">Personalize setup</text>
+ <rect x="121" y="475" width="137" height="48" rx="8" fill="#172832" stroke="#2d4750"/>
+ <circle cx="139" cy="499" r="5" fill="#8197db" opacity=".85"/><text x="153" y="496" fill="#d5e7e3" font-family="Inter,Arial,sans-serif" font-size="9">Release notes</text><text x="153" y="509" fill="#708e90" font-family="Inter,Arial,sans-serif" font-size="8">Build information</text>
+ <text x="123" y="590" fill="#66817f" font-family="Inter,Arial,sans-serif" font-size="8" letter-spacing="1.4">KPNDZA / KEM</text>
+ <text x="310" y="170" fill="#76cbbb" font-family="Inter,Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="2.5">NEXUS / CONTROL CENTER</text>
+ <text x="310" y="199" fill="#eef8f5" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="750" letter-spacing="-0.8">Make the client yours.</text>
+ <rect x="310" y="220" width="550" height="270" rx="14" fill="#0c171e" stroke="#3b6462"/>
+ <g clip-path="url(#sceneClip)">
+  <rect x="310" y="220" width="550" height="270" fill="#12242d"/>
+  <circle cx="600" cy="337" r="205" fill="url(#halo)"/>
+  <path d="M310 420L478 310 560 375 683 276 860 405V490H310Z" fill="#18353b"/>
+  <path d="M310 448L465 362 560 411 711 332 860 440V490H310Z" fill="#1c4245" opacity=".8"/>
+  <path d="M310 466L489 400 620 442 765 375 860 425V490H310Z" fill="#24504d" opacity=".7"/>
+  <path d="M310 473H860M370 490l180-100 140 100m-50 0 155-90" stroke="#6cbaaa" stroke-opacity=".27" fill="none"/>
+  <g stroke="#78d6c3" stroke-opacity=".23" fill="none"><path d="M590 490l-55-270M640 490l-15-270M700 490l45-270M770 490l105-270"/><path d="M310 450H860M310 408H860M310 365H860M310 322H860M310 279H860"/></g>
+  <g class="sweep"><rect x="310" y="300" width="550" height="2" fill="url(#beam)"/></g>
+  <g transform="translate(602 343)" class="reticle">
+   <circle r="49" fill="#70d7c1" fill-opacity=".06" stroke="#91efdd" stroke-opacity=".75" stroke-dasharray="3 7"/>
+   <circle r="33" fill="none" stroke="#91efdd" stroke-opacity=".5"/>
+   <path d="M-65 0h24m82 0h24M0-65v24m0 82v24" stroke="#9cf1df" stroke-width="1.5"/>
+   <circle r="5" fill="#b9f5e8" filter="url(#glow)"/>
+  </g>
+  <g fill="#b7f4e5" font-family="Inter,Arial,sans-serif" font-size="8" letter-spacing="1.2"><text x="335" y="250">WORLD / PREVIEW SCENE</text><text x="805" y="250">01 — 03</text><text x="335" y="469">VISUAL LANGUAGE STUDY</text></g>
+ </g>
+ <rect x="327" y="235" width="119" height="22" rx="11" fill="#0a151be0" stroke="#6ebdaf80"/>
+ <circle cx="340" cy="246" r="3" fill="#8ee6d4"/><text x="350" y="249" fill="#bce9df" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="700" letter-spacing="1">CONCEPT ART</text>
+ <g>
+  <rect x="310" y="507" width="264" height="92" rx="12" fill="url(#glass)" stroke="#38525a"/>
+  <text x="328" y="531" fill="#7fa7a1" font-family="Inter,Arial,sans-serif" font-size="8" font-weight="700" letter-spacing="1.8">DESIGN PRINCIPLE / 01</text>
+  <text x="328" y="555" fill="#e7f4f0" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700">Clarity over clutter.</text>
+  <text x="328" y="575" fill="#8ea9a6" font-family="Inter,Arial,sans-serif" font-size="9">A focused space for your tools.</text>
+  <rect x="592" y="507" width="268" height="92" rx="12" fill="url(#glass)" stroke="#38525a"/>
+  <text x="610" y="531" fill="#7fa7a1" font-family="Inter,Arial,sans-serif" font-size="8" font-weight="700" letter-spacing="1.8">DESIGN PRINCIPLE / 02</text>
+  <text x="610" y="555" fill="#e7f4f0" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700">Built to be personal.</text>
+  <text x="610" y="575" fill="#8ea9a6" font-family="Inter,Arial,sans-serif" font-size="9">A modular client experience.</text>
+  <rect x="311" y="616" width="548" height="2" rx="1" fill="#243b43"/><rect x="311" y="616" width="174" height="2" rx="1" fill="url(#teal)" class="progress"/>
+ </g>
+</g>
+<g fill="#9de9d9" font-family="Inter,Arial,sans-serif" font-size="9" letter-spacing="1.8"><text x="82" y="677">KPNDZA ENTERPRISE MODS</text><text x="878" y="677" text-anchor="end">VISUAL DIRECTION / 2026</text></g>
+<style>
+.orbit-a{transform-origin:745px 310px;animation:orbit 36s linear infinite}.orbit-b{transform-origin:745px 310px;animation:orbit 54s linear infinite reverse}
+.spark{animation:twinkle 4s ease-in-out infinite alternate}
+.reticle{transform-origin:602px 343px;animation:reticle 9s ease-in-out infinite}
+.sweep{animation:sweep 7s ease-in-out infinite}
+.progress{animation:progress 8s ease-in-out infinite alternate}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes twinkle{0%{opacity:.35}100%{opacity:1}}
+@keyframes reticle{0%,100%{transform:scale(.94);opacity:.75}50%{transform:scale(1.05);opacity:1}}
+@keyframes sweep{0%,15%{transform:translateY(-55px);opacity:0}35%,70%{opacity:.8}100%{transform:translateY(195px);opacity:0}}
+@keyframes progress{0%{transform:scaleX(.65);transform-origin:left}100%{transform:scaleX(1);transform-origin:left}}
+@media(prefers-reduced-motion:reduce){.orbit-a,.orbit-b,.spark,.reticle,.sweep,.progress{animation:none}}
+</style>
+</svg>
