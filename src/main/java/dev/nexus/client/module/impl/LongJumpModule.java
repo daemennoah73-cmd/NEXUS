@@ -11,14 +11,21 @@ public final class LongJumpModule extends Module {
     public LongJumpModule() {
         super("Long Jump", "Adds a forward burst when jumping from the ground.", ModuleCategory.MOVEMENT);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (!isEnabled() || client.player == null || client.options == null) return;
+            if (client.player == null || client.options == null) return;
+
             boolean jumpDown = client.options.keyJump.isDown();
+            if (!isEnabled()) {
+                jumpWasDown = jumpDown;
+                return;
+            }
+
             if (jumpDown && !jumpWasDown && client.player.onGround()
-                    && MovementMath.hasDirection(client)) {
+                    && !client.player.isInWater() && !client.player.isPassenger()
+                    && !client.player.isFallFlying() && MovementMath.hasDirection(client)) {
                 double[] direction = MovementMath.direction(client);
                 Vec3 velocity = client.player.getDeltaMovement();
-                client.player.setDeltaMovement(new Vec3(
-                        direction[0] * 1.15, Math.max(velocity.y, 0.48), direction[1] * 1.15));
+                client.player.setDeltaMovement(
+                        direction[0] * 1.15, Math.max(velocity.y, 0.48), direction[1] * 1.15);
             }
             jumpWasDown = jumpDown;
         });
