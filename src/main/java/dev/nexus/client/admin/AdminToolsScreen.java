@@ -1,5 +1,7 @@
 package dev.nexus.client.admin;
 
+import dev.nexus.client.gui.NexusTheme;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -66,9 +68,9 @@ public final class AdminToolsScreen extends Screen {
             int row = scrollOffset + visible;
             int y = contentTop + visible * (ROW_HEIGHT + ROW_GAP);
             addAction(innerLeft, y, columnWidth, COMMANDS[row][0], COMMANDS[row][1],
-                    0xFF87DFD0, row * 2);
+                    NexusTheme.accent(), row * 2);
             addAction(innerLeft + columnWidth + gap, y, columnWidth,
-                    COMMANDS[row][2], COMMANDS[row][3], 0xFF6FAFA5, row * 2 + 1);
+                    COMMANDS[row][2], COMMANDS[row][3], NexusTheme.secondary(), row * 2 + 1);
         }
 
         int inputY = footerTop + 9;
@@ -85,7 +87,7 @@ public final class AdminToolsScreen extends Screen {
         addRenderableWidget(new AdminActionButton(
                 innerLeft + fieldWidth + 10, inputY, runWidth, 28,
                 "RUN COMMAND", "Send command", () -> runCommand(commandField.getValue()),
-                0xFF87DFD0, 20, this));
+                NexusTheme.accent(), 20, this));
     }
 
     private void addAction(int x, int y, int width, String label, String command,
@@ -108,7 +110,7 @@ public final class AdminToolsScreen extends Screen {
         }
         client.getConnection().sendCommand(command);
         commandDraft = commandField == null ? "" : commandField.getValue();
-        setFeedback("COMMAND SENT  /  " + command, 0xFF87DFD0);
+        setFeedback("COMMAND SENT  /  " + command, NexusTheme.accent());
     }
 
     private void setFeedback(String message, int color) {
@@ -174,7 +176,7 @@ public final class AdminToolsScreen extends Screen {
         int sweepTravel = Math.max(1, panelWidth - 44 - sweepWidth);
         int sweepX = left + 22 + Math.round((float) ((Math.sin(ambient) + 1.0) * 0.5) * sweepTravel);
         graphics.fill(sweepX, top + HEADER_HEIGHT - 2, sweepX + sweepWidth,
-                top + HEADER_HEIGHT, fade(0xFF87DFD0, open * 0.48F));
+                top + HEADER_HEIGHT, fade(NexusTheme.accent(), open * 0.48F));
         graphics.fill(left + 22, top + HEADER_HEIGHT, right - 22,
                 top + HEADER_HEIGHT + 1, fade(0xFF30443F, open));
 
@@ -190,7 +192,7 @@ public final class AdminToolsScreen extends Screen {
         int sessionX = right - sessionWidth - 43;
         graphics.text(font, "LIVE SESSION", sessionX, top + 18,
                 (a << 24) | 0x0087DFD0, true);
-        int statusColor = session.equals("CONNECTED") ? 0xFF87DFD0 : 0xFFFF8B8B;
+        int statusColor = session.equals("CONNECTED") ? NexusTheme.accent() : 0xFFFF8B8B;
         graphics.fill(sessionX, top + 42, sessionX + 9, top + 51, fade(statusColor, open));
         graphics.text(font, session, sessionX + 16, top + 40,
                 (a << 24) | (session.equals("CONNECTED") ? 0x00B9C9C4 : 0x00FFAAAA), false);
