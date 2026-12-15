@@ -39,6 +39,17 @@ public final class ZoomModule extends Module {
         return instance != null && instance.isEnabled() && ZOOM_KEY.isDown();
     }
 
+    public static int getRestoreFov(int fallback) {
+        return instance != null && instance.previousFov != null
+                ? instance.previousFov : fallback;
+    }
+
+    public static void setRestoreFov(int fov) {
+        if (instance != null && instance.previousFov != null) {
+            instance.previousFov = fov;
+        }
+    }
+
     @Override
     protected void onDisable() {
         // The tick callback restores the saved FOV on the next client tick.

@@ -24,6 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
@@ -163,15 +164,22 @@ public final class ClickGui {
             }
 
             String needle = searchQuery.toLowerCase(Locale.ROOT);
+            String[] searchTerms = needle.isEmpty() ? new String[0] : needle.split("\\s+");
             List<Module> sourceModules = needle.isEmpty()
                     ? new ArrayList<>(NexusClient.modules().inCategory(selected))
                     : new ArrayList<>(NexusClient.modules().all());
             List<Module> modules = new ArrayList<>(sourceModules.stream()
-                    .filter(module -> needle.isEmpty()
-                            || module.name().toLowerCase(Locale.ROOT).contains(needle)
-                            || module.description().toLowerCase(Locale.ROOT).contains(needle)
-                            || module.category().name().toLowerCase(Locale.ROOT).contains(needle))
+                    .filter(module -> {
+                        if (searchTerms.length == 0) return true;
+                        String searchable = (module.name() + " " + module.description() + " "
+                                + module.category().name()).toLowerCase(Locale.ROOT);
+                        for (String term : searchTerms) {
+                            if (!searchable.contains(term)) return false;
+                        }
+                        return true;
+                    })
                     .toList());
+            modules.sort(Comparator.comparing(Module::name, String.CASE_INSENSITIVE_ORDER));
             visibleModuleCount = modules.size();
             totalRows = Math.max(1, (modules.size() + columns - 1) / columns);
             scrollRow = Math.max(0, Math.min(scrollRow, Math.max(0, totalRows - rowsPerPage)));

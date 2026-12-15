@@ -12,10 +12,16 @@ public final class FovLockModule extends Module {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.options == null) return;
             if (isEnabled()) {
-                if (previousFov == null) previousFov = client.options.fov().get();
+                if (previousFov == null) {
+                    previousFov = ZoomModule.getRestoreFov(client.options.fov().get());
+                }
                 if (!ZoomModule.isZoomKeyDown()) client.options.fov().set(90);
             } else if (previousFov != null) {
-                if (!ZoomModule.isZoomKeyDown()) client.options.fov().set(previousFov);
+                if (ZoomModule.isZoomKeyDown()) {
+                    ZoomModule.setRestoreFov(previousFov);
+                } else {
+                    client.options.fov().set(previousFov);
+                }
                 previousFov = null;
             }
         });
