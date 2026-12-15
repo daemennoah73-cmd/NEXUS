@@ -221,8 +221,8 @@ public final class ClickGui {
                 ));
                 if (!module.settings().isEmpty()) {
                     addRenderableWidget(new NexusButton(
-                            x + cardWidth - 78, y + 4, 30, 16,
-                            "CFG", "", () -> false,
+                            x + cardWidth - 98, y + 4, 52, 16,
+                            "OPTIONS", "", () -> false,
                             () -> Minecraft.getInstance().setScreenAndShow(
                                     new ModuleSettingsScreen(module, this)),
                             0xFF7C8CFF, false, false
@@ -701,7 +701,7 @@ public final class ClickGui {
             var font = Minecraft.getInstance().font;
             if (moduleCard) {
                 // Reserve the right edge for the CFG button and enabled-state pill.
-                String title = trim(font, label, Math.max(20, width - 100));
+                String title = trim(font, label, Math.max(20, width - 118));
                 graphics.text(font, title, getX() + 11, getY() + 7, fade(0xFFF0F7F5, reveal), true);
                 String detail = trim(font, hint, Math.max(20, width - 68));
                 graphics.text(font, detail, getX() + 11, getY() + 25, fade(0xFF9BA9AD, reveal), true);
