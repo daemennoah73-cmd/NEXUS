@@ -38,6 +38,8 @@ public final class ClickGui {
             new KeyMapping("key.nexus.open_click_gui", InputConstants.Type.KEYBOARD,
                     344, CATEGORY));
 
+    private static boolean nexusScreenOpen;
+
     private ClickGui() {}
 
     public static void initialize() {
@@ -49,10 +51,11 @@ public final class ClickGui {
                 if (client.player == null) continue;
                 // Right Shift is a true open/close toggle for every NEXUS screen,
                 // including module settings, Theme Studio and server utilities.
-                if (client.getScreen() != null
-                        && client.getScreen().getTitle().getString().startsWith("NEXUS //")) {
+                if (nexusScreenOpen) {
+                    nexusScreenOpen = false;
                     client.setScreenAndShow(null);
                 } else {
+                    nexusScreenOpen = true;
                     client.setScreenAndShow(new ClickGuiScreen());
                 }
             }
@@ -265,7 +268,10 @@ public final class ClickGui {
             int closeWidth = 82;
             int closeX = panelLeft + panelWidth - closeWidth - 14;
             addRenderableWidget(new NexusButton(closeX, footerY, closeWidth, 26,
-                    "CLOSE", "ESC", () -> false, () -> Minecraft.getInstance().setScreenAndShow(null),
+                    "CLOSE", "ESC", () -> false, () -> {
+                        nexusScreenOpen = false;
+                        Minecraft.getInstance().setScreenAndShow(null);
+                    },
                     0xFFFF8B8B, false, false));
         }
 
