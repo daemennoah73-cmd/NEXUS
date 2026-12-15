@@ -11,6 +11,8 @@ import net.minecraft.world.level.LightLayer;
 
 public final class LightLevelHudModule extends Module {
     private static LightLevelHudModule instance;
+    private final dev.nexus.client.module.NumberSetting xOffset = addNumberSetting("X offset", "Horizontal HUD position.", 8, 0, 300, 4);
+    private final dev.nexus.client.module.NumberSetting yOffset = addNumberSetting("Y offset", "Vertical HUD position.", 44, 0, 220, 4);
 
     public LightLevelHudModule() {
         super("Light Level HUD", "Shows the block light level at your feet for spawn-proofing builds.", ModuleCategory.WORLD);
@@ -30,6 +32,6 @@ public final class LightLevelHudModule extends Module {
         int block = client.level.getBrightness(LightLayer.BLOCK, pos);
         int sky = client.level.getBrightness(LightLayer.SKY, pos);
         graphics.text(client.font, "LIGHT  " + block + "  /  SKY  " + sky,
-                8, 44, 0xFFE6D9A8, true);
+                (int) instance.xOffset.value(), (int) instance.yOffset.value(), 0xFFE6D9A8, true);
     }
 }
