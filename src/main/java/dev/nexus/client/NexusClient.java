@@ -55,6 +55,8 @@ import dev.nexus.client.module.impl.RotationHudModule;
 import dev.nexus.client.module.impl.TargetHudModule;
 import dev.nexus.client.module.impl.TotemCounterHudModule;
 import dev.nexus.client.module.impl.CombatStatusHudModule;
+import dev.nexus.client.module.impl.DirectionHudModule;
+import dev.nexus.client.module.impl.WorldClockHudModule;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,6 +72,8 @@ public final class NexusClient implements ClientModInitializer {
         modules = new ModuleRegistry();
         modules.register(new HudModule());
         modules.register(new CombatStatusHudModule());
+        modules.register(new DirectionHudModule());
+        modules.register(new WorldClockHudModule());
         modules.register(new FullbrightModule());
         modules.register(new ZoomModule());
         modules.register(new NoViewBobbingModule());
@@ -124,7 +128,7 @@ public final class NexusClient implements ClientModInitializer {
         ClickGui.initialize();
 
         LOGGER.info("NEXUS {} initialized ({} modules registered).",
-                "0.5.0", modules.all().size());
+                "0.5.5", modules.all().size());
     }
 
     public static ModuleRegistry modules() {
