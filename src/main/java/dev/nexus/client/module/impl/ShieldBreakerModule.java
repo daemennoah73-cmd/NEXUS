@@ -32,7 +32,7 @@ public final class ShieldBreakerModule extends Module {
         if (!isEnabled() || trackedPlayer == null || trackedPlayer.isPassenger()
                 || !(client.hitResult instanceof EntityHitResult hit)
                 || !(hit.getEntity() instanceof LivingEntity target)
-                || target.isRemoved() || !target.isBlocking()) {
+                || target.isRemoved() || !target.isAlive() || !target.isBlocking()) {
             restorePreviousSlot();
             return;
         }
