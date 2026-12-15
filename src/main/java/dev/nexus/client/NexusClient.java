@@ -63,6 +63,7 @@ import dev.nexus.client.module.impl.PortalCoordinatesHudModule;
 import dev.nexus.client.module.impl.FoodHudModule;
 import dev.nexus.client.module.impl.BlockTargetHudModule;
 import dev.nexus.client.module.impl.ArmorWarningHudModule;
+import dev.nexus.client.module.impl.ExperienceHudModule;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -86,6 +87,7 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new FoodHudModule());
         modules.register(new BlockTargetHudModule());
         modules.register(new ArmorWarningHudModule());
+        modules.register(new ExperienceHudModule());
         modules.register(new FullbrightModule());
         modules.register(new ZoomModule());
         modules.register(new NoViewBobbingModule());
