@@ -580,9 +580,13 @@ public final class ClickGui {
                 graphics.text(font, label, getX() + 10, textY,
                         selected ? 0xFFF4F7FF : 0xFFD8E0ED, true);
                 if (hint != null && !hint.isEmpty()) {
-                    graphics.text(font, hint,
-                            getX() + width - font.width(hint) - 9,
-                            textY, 0xFF8FA1BA, true);
+                    int hintSpace = width - font.width(label) - 28;
+                    if (hintSpace >= font.width("...")) {
+                        String detail = trim(font, hint, hintSpace);
+                        graphics.text(font, detail,
+                                getX() + width - font.width(detail) - 9,
+                                textY, 0xFF8FA1BA, true);
+                    }
                 }
             }
         }
