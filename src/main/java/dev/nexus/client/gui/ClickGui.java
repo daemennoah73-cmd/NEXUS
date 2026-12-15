@@ -69,7 +69,7 @@ public final class ClickGui {
         private String searchQuery = "";
         private String searchDraft = "";
         private EditBox searchField;
-        private float openProgress;
+        private float openProgress = 0.32F;
         private float ambientPhase;
         private float contentProgress = 1.0F;
         private int selectedCategoryX;
@@ -435,8 +435,9 @@ public final class ClickGui {
         private int settingsListTop;
         private int settingsListBottom;
         private int visibleSettings;
-        private float openProgress;
+        private float openProgress = 0.32F;
         private float ambientPhase;
+        private int descriptionLineCount;
 
         private ModuleSettingsScreen(Module module, Screen parent) {
             super(Component.literal("NEXUS // " + module.name() + " SETTINGS"));
@@ -451,7 +452,9 @@ public final class ClickGui {
             int panelWidth = Math.min(520, Math.max(220, width - 24));
             int left = (width - panelWidth) / 2;
             int top = Math.max(16, (height - 300) / 2);
-            int rowY = top + 74;
+            int descriptionWidth = panelWidth - 32;
+            descriptionLineCount = Math.max(1, font.split(Component.literal(module.description()), descriptionWidth).size());
+            int rowY = top + 66 + Math.min(3, descriptionLineCount) * 10 + 12;
             settingsListTop = rowY;
             settingsListBottom = Math.max(rowY + 1, height - 62);
             visibleSettings = Math.max(1, (settingsListBottom - settingsListTop) / 42);
@@ -481,7 +484,7 @@ public final class ClickGui {
                 Setting setting = module.settings().get(settingIndex);
                 rowY = settingsListTop + (settingIndex - scrollOffset) * 42;
                 int controlWidth = 42;
-                int valueWidth = Math.max(100, panelWidth - controlWidth * 2 - 16);
+                int valueWidth = Math.max(72, panelWidth - controlWidth * 2 - 24);
                 if (setting instanceof NumberSetting number) {
                     addRenderableWidget(new NexusButton(left, rowY, controlWidth, 32,
                             "−", "", () -> false, () -> {
@@ -582,6 +585,13 @@ public final class ClickGui {
                     left + 29, panelTop + 19, fade(0xFFF0F7F5, eased), true);
             graphics.horizontalLine(left + 14, panelTop + 56,
                     left + panelWidth - 14, fade(0xFF2A3943, eased));
+            List<net.minecraft.util.FormattedCharSequence> descriptionLines = font.split(
+                    Component.literal(module.description()), panelWidth - 32);
+            int descriptionY = panelTop + 64;
+            for (int line = 0; line < descriptionLines.size() && line < 3; line++) {
+                graphics.text(descriptionLines.get(line), left + 16, descriptionY + line * 10,
+                        fade(0xFF9BAEAA, eased), false);
+            }
         }
 
         private static int fade(int color, float progress) {
