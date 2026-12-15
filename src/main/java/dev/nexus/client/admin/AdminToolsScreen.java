@@ -88,12 +88,21 @@ public final class AdminToolsScreen extends Screen {
                 innerLeft + fieldWidth + 10, inputY, runWidth, 28,
                 "RUN COMMAND", "Send command", () -> runCommand(commandField.getValue()),
                 NexusTheme.accent(), 20, this));
+        addRenderableWidget(new AdminActionButton(
+                innerLeft + innerWidth - 104, footerTop + 43, 104, 24,
+                "CLOSE UI", "Return to game", this::closeScreen,
+                0xFFFF8B8B, 21, this));
     }
 
     private void addAction(int x, int y, int width, String label, String command,
                            int accent, int order) {
         addRenderableWidget(new AdminActionButton(x, y, width, ROW_HEIGHT,
                 label, command, () -> runCommand(command), accent, order, this));
+    }
+
+    private void closeScreen() {
+        if (commandField != null) commandDraft = commandField.getValue();
+        Minecraft.getInstance().setScreenAndShow(null);
     }
 
     private void runCommand(String rawCommand) {
@@ -202,7 +211,7 @@ public final class AdminToolsScreen extends Screen {
         graphics.fill(left + 22, footerTop, right - 22, footerTop + 1, fade(NexusTheme.secondary(), open));
         graphics.text(font, feedback, left + 22, bottom - 19,
                 fade(feedbackColor, open * (feedbackTicks < 8 ? 0.78F + feedbackTicks * 0.027F : 1.0F)), false);
-        graphics.text(font, "ESC  /  CLOSE", right - font.width("ESC  /  CLOSE") - 22,
+        graphics.text(font, "CLOSE WITH BUTTON", right - font.width("CLOSE WITH BUTTON") - 22,
                 bottom - 19, fade(0xFF7C918D, open), false);
 
         if (COMMANDS.length > visibleRows) {
