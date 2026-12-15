@@ -9,6 +9,8 @@ import net.minecraft.resources.Identifier;
 
 public final class WorldClockHudModule extends Module {
     private static WorldClockHudModule instance;
+    private final dev.nexus.client.module.NumberSetting xOffset = addNumberSetting("X offset", "Horizontal HUD position.", 8, 0, 300, 4);
+    private final dev.nexus.client.module.NumberSetting yOffset = addNumberSetting("Y offset", "Vertical HUD position.", 20, 0, 220, 4);
 
     public WorldClockHudModule() {
         super("World Clock HUD", "Displays the current in-game time in a readable clock format.", ModuleCategory.VISUAL);
@@ -28,6 +30,6 @@ public final class WorldClockHudModule extends Module {
         int hours = (int) ((ticks / 1000L + 6L) % 24L);
         int minutes = (int) ((ticks % 1000L) * 60L / 1000L);
         String line = String.format(java.util.Locale.ROOT, "WORLD TIME  %02d:%02d", hours, minutes);
-        graphics.text(client.font, line, 8, 20, 0xFFD8C8FF, true);
+        graphics.text(client.font, line, (int) instance.xOffset.value(), (int) instance.yOffset.value(), 0xFFD8C8FF, true);
     }
 }
