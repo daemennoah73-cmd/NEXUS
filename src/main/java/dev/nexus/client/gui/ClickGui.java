@@ -590,8 +590,8 @@ public final class ClickGui {
                     Component.literal(module.description()), panelWidth - 32);
             int descriptionY = panelTop + 64;
             for (int line = 0; line < descriptionLines.size() && line < 3; line++) {
-                graphics.text(descriptionLines.get(line), left + 16, descriptionY + line * 10,
-                        fade(0xFF9BAEAA, eased), false);
+                graphics.text(font, descriptionLines.get(line), left + 16, descriptionY + line * 10,
+                        fade(0xFF9BAEAA, eased));
             }
         }
 
