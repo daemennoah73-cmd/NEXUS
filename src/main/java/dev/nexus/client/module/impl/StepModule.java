@@ -2,12 +2,14 @@ package dev.nexus.client.module.impl;
 
 import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
+import dev.nexus.client.module.NumberSetting;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 public final class StepModule extends Module {
+    private final NumberSetting stepHeight = addNumberSetting("Step height", "Maximum ledge height to step onto.", 1.0, 0.6, 2.5, 0.1);
     private Player trackedPlayer;
     private Double previousStepHeight;
 
@@ -27,7 +29,7 @@ public final class StepModule extends Module {
                 if (previousStepHeight == null) {
                     previousStepHeight = attribute.getBaseValue();
                 }
-                attribute.setBaseValue(1.0);
+                attribute.setBaseValue(stepHeight.value());
             } else {
                 restoreTrackedPlayer();
             }
