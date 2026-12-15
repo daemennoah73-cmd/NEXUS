@@ -20,6 +20,8 @@ public final class AdminToolsScreen extends Screen {
     private EditBox commandField;
     private String feedback = "READY  /  COMMANDS ARE SENT TO THE CURRENT SERVER";
     private int feedbackColor = 0xFF91A5A6;
+    private float openProgress;
+    private float ambient;
 
     public AdminToolsScreen() {
         super(Component.literal("NEXUS // ADMIN TOOLS"));
@@ -108,6 +110,14 @@ public final class AdminToolsScreen extends Screen {
         feedbackColor = 0xFF87DFD0;
     }
 
+    @Override
+    public void tick() {
+        super.tick();
+        openProgress = Math.min(1.0F, openProgress + 0.12F);
+        ambient += 0.004F;
+        if (ambient > 1.0F) ambient -= 1.0F;
+    }
+
     private void drawPanel(GuiGraphicsExtractor graphics, float open, float ambient) {
         graphics.fill(0, 0, width, height, 0xB8070D11);
 
@@ -169,9 +179,6 @@ public final class AdminToolsScreen extends Screen {
 
     private static final class AdminPanelBackground extends AbstractWidget {
         private final AdminToolsScreen owner;
-        private float openProgress;
-        private float ambient;
-
         private AdminPanelBackground(AdminToolsScreen owner) {
             super(0, 0, owner.width, owner.height, Component.empty());
             this.owner = owner;
@@ -180,10 +187,7 @@ public final class AdminToolsScreen extends Screen {
 
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
-            openProgress = Math.min(1.0F, openProgress + 0.075F);
-            ambient += 0.0035F;
-            if (ambient > 1.0F) ambient = 0.0F;
-            owner.drawPanel(graphics, easeOutCubic(openProgress), ambient);
+            owner.drawPanel(graphics, easeOutCubic(owner.openProgress), owner.ambient);
         }
 
         @Override
@@ -197,7 +201,7 @@ public final class AdminToolsScreen extends Screen {
         private final int accent;
         private final int order;
         private float hover;
-        private float reveal;
+        private final float reveal = 1.0F;
 
         private AdminActionButton(int x, int y, int width, int height, String label,
                                   String detail, Runnable action, int accent, int order) {
@@ -213,9 +217,7 @@ public final class AdminToolsScreen extends Screen {
         protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
             float target = isHovered() ? 1.0F : 0.0F;
             hover += (target - hover) * 0.22F;
-            float delay = Math.min(0.28F, order * 0.018F);
-            reveal = Math.min(1.0F, reveal + 0.12F);
-            float visible = easeOutCubic(Math.max(0.0F, (reveal - delay) / (1.0F - delay)));
+            float visible = 1.0F;
 
             int background = blend(0xD0142026, 0xF0213737, hover);
             graphics.fill(getX(), getY(), getX() + width, getY() + height,
