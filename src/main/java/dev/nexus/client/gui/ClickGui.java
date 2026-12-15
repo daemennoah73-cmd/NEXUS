@@ -117,6 +117,7 @@ public final class ClickGui {
                         categoryWidth < 45 ? "" : String.valueOf(count),
                         () -> selected == category,
                         () -> {
+                            preserveSearchBeforeRebuild();
                             selected = category;
                             scrollRow = 0;
                             rebuildWidgets();
@@ -226,6 +227,7 @@ public final class ClickGui {
                 int next = Math.max(0, Math.min(maxScroll,
                         scrollRow - (int) Math.signum(verticalAmount)));
                 if (next != scrollRow) {
+                    preserveSearchBeforeRebuild();
                     scrollRow = next;
                     rebuildWidgets();
                 }
@@ -341,6 +343,12 @@ public final class ClickGui {
                 case EXPLOIT -> 0xFFC28BFF;
                 case MISC -> 0xFF6ED6B2;
             };
+        }
+
+        private void preserveSearchBeforeRebuild() {
+            if (searchField != null) {
+                searchQuery = searchField.getValue().trim();
+            }
         }
 
         private void applySearch() {
