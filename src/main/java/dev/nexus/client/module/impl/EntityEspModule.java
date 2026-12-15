@@ -24,7 +24,9 @@ public final class EntityEspModule extends Module {
             addModeSetting("Target filter", "Choose which living entities receive ESP markers.",
                     List.of("All", "Players", "Hostiles", "Passive"), "All");
     private final BooleanSetting showInvisible =
-            addBooleanSetting("Show invisible", "Include invisible living entities.", true);
+            addBooleanSetting("Show invisible", "Include invisible living entities.", false);
+    private final NumberSetting maxMarkers =
+            addNumberSetting("Maximum markers", "Caps rendered entities to reduce per-frame work.", 24, 4, 64, 4);
 
     public EntityEspModule() {
         super("Entity ESP", "Draws see-through color-coded boxes around selected nearby entities.", ModuleCategory.VISUAL);
@@ -41,7 +43,10 @@ public final class EntityEspModule extends Module {
         double maxDistanceSquared = instance.range.value() * instance.range.value();
         String filter = instance.targets.value();
 
+        int rendered = 0;
+        int markerLimit = (int) instance.maxMarkers.value();
         for (Entity entity : client.level.entitiesForRendering()) {
+            if (rendered >= markerLimit) break;
             if (!(entity instanceof LivingEntity living) || entity == client.player || entity.isRemoved()
                     || !living.isAlive() || client.player.distanceToSqr(entity) > maxDistanceSquared
                     || (!instance.showInvisible.value() && entity.isInvisible())) {
@@ -64,6 +69,7 @@ public final class EntityEspModule extends Module {
             int fill = (color & 0x00FFFFFF) | fillAlpha;
             Gizmos.cuboid(entity.getBoundingBox().inflate(0.035),
                     GizmoStyle.strokeAndFill(color, 2.0F, fill)).setAlwaysOnTop();
+            rendered++;
         }
     }
 }
