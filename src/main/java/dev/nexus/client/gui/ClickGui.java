@@ -652,7 +652,7 @@ public final class ClickGui {
         private final boolean moduleCard;
         private final boolean showStatePill;
         private float hover;
-        private float reveal;
+        private final float reveal = 1.0F;
         private float selectedProgress;
 
         private NexusButton(int x, int y, int width, int height, String label, String hint,
@@ -666,6 +666,7 @@ public final class ClickGui {
             this.accent = accent;
             this.moduleCard = moduleCard;
             this.showStatePill = showStatePill;
+            this.selectedProgress = active.getAsBoolean() ? 1.0F : 0.0F;
         }
 
         @Override
@@ -673,7 +674,6 @@ public final class ClickGui {
             boolean selected = active.getAsBoolean();
             float target = isHovered() ? 1.0F : 0.0F;
             hover += (target - hover) * 0.24F;
-            reveal += (1.0F - reveal) * 0.20F;
             selectedProgress += ((selected ? 1.0F : 0.0F) - selectedProgress) * 0.22F;
             int base = blend(0xC9141E26, 0xD91C3435, selectedProgress);
             int hovered = blend(0xDD202D34, 0xED24433F, selectedProgress);
