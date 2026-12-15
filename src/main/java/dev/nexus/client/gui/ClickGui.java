@@ -747,6 +747,12 @@ public final class ClickGui {
             return shortened + ellipsis;
         }
 
+        private static int fade(int color, float progress) {
+            int alpha = Math.round(((color >>> 24) & 255)
+                    * Math.max(0.0F, Math.min(1.0F, progress)));
+            return (color & 0x00FFFFFF) | (alpha << 24);
+        }
+
         private static int blend(int from, int to, float amount) {
             float t = Math.max(0.0F, Math.min(1.0F, amount));
             int a = (int) (((from >>> 24) & 255) + ((((to >>> 24) & 255) - ((from >>> 24) & 255)) * t));
