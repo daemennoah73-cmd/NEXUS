@@ -17,7 +17,7 @@ public final class FovLockModule extends Module {
                 if (previousFov == null) {
                     previousFov = ZoomModule.getRestoreFov(client.options.fov().get());
                 }
-                if (!ZoomModule.isZoomKeyDown()) client.options.fov().set(targetFov.value().intValue());
+                if (!ZoomModule.isZoomKeyDown()) client.options.fov().set((int) targetFov.value());
             } else if (previousFov != null) {
                 if (ZoomModule.isZoomKeyDown()) {
                     ZoomModule.setRestoreFov(previousFov);
