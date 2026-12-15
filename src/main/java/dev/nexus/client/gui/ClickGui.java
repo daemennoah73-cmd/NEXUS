@@ -202,6 +202,8 @@ public final class ClickGui {
                         module::isEnabled, () -> {
                             module.toggle();
                             SettingsManager.save(NexusClient.modules());
+                            preserveSearchBeforeRebuild();
+                            rebuildWidgets();
                         }, accent, true, true
                 ));
                 if (!module.settings().isEmpty()) {

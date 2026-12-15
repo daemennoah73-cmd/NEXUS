@@ -1,5 +1,6 @@
 package dev.nexus.client.module;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 
 public final class NumberSetting implements Setting {
@@ -15,7 +16,8 @@ public final class NumberSetting implements Setting {
                          double min, double max, double step) {
         this.name = Objects.requireNonNull(name);
         this.description = Objects.requireNonNull(description);
-        if (!Double.isFinite(min) || !Double.isFinite(max) || !Double.isFinite(step)
+        if (!Double.isFinite(defaultValue) || !Double.isFinite(min)
+                || !Double.isFinite(max) || !Double.isFinite(step)
                 || min > max || step <= 0.0) {
             throw new IllegalArgumentException("Invalid number setting range");
         }
@@ -48,6 +50,8 @@ public final class NumberSetting implements Setting {
         if (Math.abs(value - Math.rint(value)) < 0.000001) {
             return Long.toString(Math.round(value));
         }
-        return String.format(java.util.Locale.ROOT, "%.2f", value);
+        int decimals = Math.max(0, Math.min(6,
+                BigDecimal.valueOf(step).stripTrailingZeros().scale()));
+        return String.format(java.util.Locale.ROOT, "%." + decimals + "f", value);
     }
 }
