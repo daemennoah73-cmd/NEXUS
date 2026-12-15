@@ -70,6 +70,12 @@ public final class ClickGui {
         private String searchDraft = "";
         private EditBox searchField;
         private float openProgress;
+        private float ambientPhase;
+        private float contentProgress = 1.0F;
+        private int selectedCategoryX;
+        private int selectedCategoryY;
+        private int selectedCategoryWidth;
+        private int selectedCategoryHeight;
 
         private ClickGuiScreen() {
             super(Component.literal("NEXUS // CONTROL CENTER"));
@@ -117,6 +123,12 @@ public final class ClickGui {
                 int categoryRow = index % categoryRows;
                 int categoryX = panelLeft + 14 + categoryColumn * (categoryWidth + categoryGap);
                 int categoryY = categoryTop + categoryRow * categoryStep;
+                if (category == selected) {
+                    selectedCategoryX = categoryX;
+                    selectedCategoryY = categoryY;
+                    selectedCategoryWidth = categoryWidth;
+                    selectedCategoryHeight = Math.max(12, categoryStep - 2);
+                }
                 addRenderableWidget(new NexusButton(
                         categoryX, categoryY, categoryWidth, Math.max(12, categoryStep - 2),
                         categoryLabel(category, categoryColumns > 1, categoryWidth < 45),
@@ -126,6 +138,7 @@ public final class ClickGui {
                             preserveSearchBeforeRebuild();
                             selected = category;
                             scrollRow = 0;
+                            contentProgress = 0.0F;
                             rebuildWidgets();
                         },
                         categoryAccent(category), false, false
@@ -149,11 +162,11 @@ public final class ClickGui {
             if (compactSearch) {
                 addRenderableWidget(new NexusButton(contentLeft, searchY + 25, applyWidth, 20,
                         "SEARCH", "", () -> false, this::applySearch,
-                        0xFF7C8CFF, false, false));
+                        0xFF87DFD0, false, false));
                 addRenderableWidget(new NexusButton(contentLeft + applyWidth + searchGap,
                         searchY + 25, resetWidth, 20,
                         "RESET", "", () -> false, this::clearSearch,
-                        0xFF6D819E, false, false));
+                        0xFF6E858A, false, false));
             } else {
                 int applyX = contentLeft + inputWidth + searchGap;
                 addRenderableWidget(new NexusButton(applyX, searchY, applyWidth, 22,
@@ -252,29 +265,40 @@ public final class ClickGui {
         }
 
         private void drawPanel(GuiGraphicsExtractor graphics) {
+            float easedOpen = easeOutCubic(openProgress);
             graphics.fillGradient(0, 0, width, height,
-                    fade(0xEF080D17, openProgress), fade(0xF70D1422, openProgress));
+                    fade(0xE6091014, easedOpen), fade(0xF20D151B, easedOpen));
             graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight,
-                    fade(0xF20D1523, openProgress));
+                    fade(0xF2151E26, easedOpen));
             graphics.outline(panelLeft, panelTop, panelWidth, panelHeight,
-                    fade(0xFF35465F, openProgress));
+                    fade(0xFF30434A, easedOpen));
             graphics.fillGradient(panelLeft + 1, panelTop + 1,
                     panelLeft + panelWidth - 1, panelTop + 58,
-                    fade(0xFF1B2A43, openProgress), fade(0xFF111C2D, openProgress));
-            graphics.fill(panelLeft + 16, panelTop + 17, panelLeft + 20, panelTop + 43, 0xFF7C8CFF);
-            graphics.text(font, "NEXUS", panelLeft + 30, panelTop + 15, 0xFFF4F7FF, true);
-            graphics.text(font, "CLIENT CONTROL  /  MODULE DECK", panelLeft + 30, panelTop + 32, 0xFF9EACC4, true);
+                    fade(0xFF1D3033, easedOpen), fade(0xFF111B22, easedOpen));
+            graphics.fill(panelLeft + 16, panelTop + 17, panelLeft + 20, panelTop + 43,
+                    fade(0xFF87DFD0, easedOpen));
+            int sheenX = panelLeft + 20 + (int) ((0.5 + 0.5 * Math.sin(ambientPhase)) * Math.max(1, panelWidth - 80));
+            graphics.fillGradient(Math.max(panelLeft + 1, sheenX - 34), panelTop + 2,
+                    Math.min(panelLeft + panelWidth - 1, sheenX + 34), panelTop + 56,
+                    fade(0x087FE0D0, easedOpen), fade(0x327FE0D0, easedOpen));
+            graphics.text(font, "NEXUS", panelLeft + 30, panelTop + 15, fade(0xFFF4FAF8, easedOpen), true);
+            graphics.text(font, "CLIENT CONTROL  /  MODULE DECK", panelLeft + 30, panelTop + 32, fade(0xFF9BA9AD, easedOpen), true);
             long activeCount = NexusClient.modules().all().stream().filter(Module::isEnabled).count();
             String live = activeCount + " ACTIVE  ·  " + NexusClient.modules().all().size() + " TOTAL";
             graphics.text(font, live, panelLeft + panelWidth - font.width(live) - 18,
-                    panelTop + 24, 0xFF8DE0C1, true);
+                    panelTop + 24, fade(0xFF87DFD0, easedOpen), true);
 
             int sidebar = contentLeft - panelLeft - 24;
             graphics.fill(panelLeft + 1, panelTop + 59, panelLeft + sidebar,
-                    panelTop + panelHeight - 1, 0x9C101A2A);
+                    panelTop + panelHeight - 1, 0x9C10191F);
             graphics.fill(panelLeft + sidebar, panelTop + 59,
-                    panelLeft + sidebar + 1, panelTop + panelHeight - 1, 0xFF2A3A51);
-            graphics.text(font, "CATEGORIES", panelLeft + 16, panelTop + 48, 0xFF8797B0, true);
+                    panelLeft + sidebar + 1, panelTop + panelHeight - 1, 0xFF2A3943);
+            graphics.text(font, "CATEGORIES", panelLeft + 16, panelTop + 48, 0xFF9BA9AD, true);
+            if (selectedCategoryWidth > 0) {
+                graphics.fill(selectedCategoryX - 3, selectedCategoryY + 3,
+                        selectedCategoryX - 1, selectedCategoryY + selectedCategoryHeight - 3,
+                        fade(0xFF87DFD0, easeOutCubic(contentProgress)));
+            }
 
             String heading = searchQuery.isEmpty()
                     ? shortName(selected).toUpperCase() + "  /  MODULES"
@@ -285,10 +309,10 @@ public final class ClickGui {
                     : visibleModuleCount + " matches across all categories";
             graphics.text(font, subheading, contentLeft, panelTop + 77, 0xFF8F9FB8, true);
             graphics.horizontalLine(contentLeft, panelTop + 84,
-                    contentLeft + contentWidth, 0xFF2D3C53);
+                    contentLeft + contentWidth, 0xFF2A3943);
             graphics.fill(contentLeft, panelTop + 92, contentLeft + contentWidth,
-                    panelTop + 118, 0xA91A283B);
-            graphics.outline(contentLeft, panelTop + 92, contentWidth, 26, 0xFF3B4D67);
+                    panelTop + 118, 0xA9162229);
+            graphics.outline(contentLeft, panelTop + 92, contentWidth, 26, 0xFF3B5558);
             if (visibleModuleCount == 0) {
                 graphics.text(font, "NO MATCHES  /  TRY ANOTHER SEARCH",
                         contentLeft + 12, contentTop + 18, 0xFF9EACC4, true);
@@ -302,8 +326,8 @@ public final class ClickGui {
                 int thumbTravel = trackHeight - thumbHeight;
                 int thumbY = trackTop + (maxScroll == 0 ? 0
                         : thumbTravel * scrollRow / maxScroll);
-                graphics.fill(trackX, trackTop, trackX + 3, trackTop + trackHeight, 0x70495B74);
-                graphics.fill(trackX, thumbY, trackX + 3, thumbY + thumbHeight, 0xFF7C8CFF);
+                graphics.fill(trackX, trackTop, trackX + 3, trackTop + trackHeight, 0x70495B60);
+                graphics.fill(trackX, thumbY, trackX + 3, thumbY + thumbHeight, 0xFF87DFD0);
             }
 
             graphics.horizontalLine(panelLeft + 14, footerY - 8,
@@ -315,7 +339,7 @@ public final class ClickGui {
             graphics.text(font, browseHint, panelLeft + 16, footerY - 19, 0xFF74849C, true);
             graphics.text(font, "NEXUS  /  26.4",
                     panelLeft + panelWidth - font.width("NEXUS  /  26.4") - 18,
-                    footerY - 19, 0xFF74849C, true);
+                    footerY - 19, 0xFF829397, true);
         }
 
         private static String shortName(ModuleCategory category) {
@@ -370,6 +394,7 @@ public final class ClickGui {
             searchDraft = searchField == null ? "" : searchField.getValue();
             searchQuery = searchDraft.trim();
             scrollRow = 0;
+            contentProgress = 0.0F;
             rebuildWidgets();
         }
 
@@ -377,13 +402,21 @@ public final class ClickGui {
             searchQuery = "";
             searchDraft = "";
             scrollRow = 0;
+            contentProgress = 0.0F;
             rebuildWidgets();
         }
 
         @Override
         public void tick() {
             super.tick();
-            openProgress = Math.min(1.0F, openProgress + 0.16F);
+            openProgress = Math.min(1.0F, openProgress + 0.12F);
+            contentProgress = Math.min(1.0F, contentProgress + 0.16F);
+            ambientPhase += 0.045F;
+        }
+
+        private static float easeOutCubic(float value) {
+            float t = Math.max(0.0F, Math.min(1.0F, value));
+            return 1.0F - (float) Math.pow(1.0F - t, 3.0);
         }
 
         private static int fade(int color, float progress) {
@@ -555,6 +588,7 @@ public final class ClickGui {
         private final boolean moduleCard;
         private final boolean showStatePill;
         private float hover;
+        private float reveal;
 
         private NexusButton(int x, int y, int width, int height, String label, String hint,
                             BooleanSupplier active, Runnable action, int accent,
@@ -573,23 +607,25 @@ public final class ClickGui {
         protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
             boolean selected = active.getAsBoolean();
             float target = isHovered() ? 1.0F : 0.0F;
-            hover += (target - hover) * 0.28F;
-            int base = selected ? 0xD91B2C40 : 0xC9141E2D;
-            int hovered = selected ? 0xED263B54 : 0xDD202D40;
+            hover += (target - hover) * 0.24F;
+            reveal += (1.0F - reveal) * 0.20F;
+            int base = selected ? 0xD91C3435 : 0xC9141E26;
+            int hovered = selected ? 0xED24433F : 0xDD202D34;
             int background = blend(base, hovered, hover);
+            background = blend(0x00141E26, background, reveal);
             graphics.fill(getX(), getY(), getX() + width, getY() + height, background);
             graphics.fill(getX(), getY(), getX() + 3, getY() + height,
-                    selected ? accent : 0xFF2B3A50);
+                    fade(selected ? accent : 0xFF304149, reveal));
             graphics.outline(getX(), getY(), width, height,
-                    selected ? (0xAA000000 | (accent & 0x00FFFFFF)) : 0x70495B74);
+                    fade(selected ? (0xAA000000 | (accent & 0x00FFFFFF)) : 0x70495B60, reveal));
 
             var font = Minecraft.getInstance().font;
             if (moduleCard) {
                 // Reserve the right edge for the CFG button and enabled-state pill.
                 String title = trim(font, label, Math.max(20, width - 100));
-                graphics.text(font, title, getX() + 11, getY() + 7, 0xFFF0F4FC, true);
+                graphics.text(font, title, getX() + 11, getY() + 7, fade(0xFFF0F7F5, reveal), true);
                 String detail = trim(font, hint, Math.max(20, width - 68));
-                graphics.text(font, detail, getX() + 11, getY() + 25, 0xFF95A4BA, true);
+                graphics.text(font, detail, getX() + 11, getY() + 25, fade(0xFF9BA9AD, reveal), true);
                 if (showStatePill) {
                     String state = selected ? "ON" : "OFF";
                     int pillWidth = 34;
@@ -608,14 +644,14 @@ public final class ClickGui {
                         ? width - 20 : Math.max(20, width - font.width(hint) - 34);
                 String visibleLabel = trim(font, label, labelSpace);
                 graphics.text(font, visibleLabel, getX() + 10, textY,
-                        selected ? 0xFFF4F7FF : 0xFFD8E0ED, true);
+                        fade(selected ? 0xFFF4FAF8 : 0xFFD8E3E0, reveal), true);
                 if (hint != null && !hint.isEmpty()) {
                     int hintSpace = width - font.width(visibleLabel) - 28;
                     if (hintSpace >= font.width("...")) {
                         String detail = trim(font, hint, hintSpace);
                         graphics.text(font, detail,
                                 getX() + width - font.width(detail) - 9,
-                                textY, 0xFF8FA1BA, true);
+                                textY, fade(0xFF91A5A6, reveal), true);
                     }
                 }
             }
