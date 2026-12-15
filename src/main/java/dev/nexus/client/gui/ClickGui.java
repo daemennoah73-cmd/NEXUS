@@ -560,7 +560,9 @@ public final class ClickGui {
 
             var font = Minecraft.getInstance().font;
             if (moduleCard) {
-                graphics.text(font, label, getX() + 11, getY() + 7, 0xFFF0F4FC, true);
+                // Reserve the right edge for the CFG button and enabled-state pill.
+                String title = trim(font, label, Math.max(20, width - 76));
+                graphics.text(font, title, getX() + 11, getY() + 7, 0xFFF0F4FC, true);
                 String detail = trim(font, hint, Math.max(20, width - 68));
                 graphics.text(font, detail, getX() + 11, getY() + 25, 0xFF95A4BA, true);
                 if (showStatePill) {
@@ -577,10 +579,13 @@ public final class ClickGui {
                 }
             } else {
                 int textY = getY() + (height - font.lineHeight) / 2;
-                graphics.text(font, label, getX() + 10, textY,
+                int labelSpace = hint == null || hint.isEmpty()
+                        ? width - 20 : Math.max(20, width - font.width(hint) - 34);
+                String visibleLabel = trim(font, label, labelSpace);
+                graphics.text(font, visibleLabel, getX() + 10, textY,
                         selected ? 0xFFF4F7FF : 0xFFD8E0ED, true);
                 if (hint != null && !hint.isEmpty()) {
-                    int hintSpace = width - font.width(label) - 28;
+                    int hintSpace = width - font.width(visibleLabel) - 28;
                     if (hintSpace >= font.width("...")) {
                         String detail = trim(font, hint, hintSpace);
                         graphics.text(font, detail,
