@@ -242,7 +242,7 @@ public final class ClickGui {
             int closeWidth = 82;
             int closeX = panelLeft + panelWidth - closeWidth - 14;
             addRenderableWidget(new NexusButton(closeX, footerY, closeWidth, 26,
-                    "CLOSE", "ESC", () -> false, () -> Minecraft.getInstance().setScreen(null),
+                    "CLOSE", "ESC", () -> false, () -> Minecraft.getInstance().setScreenAndShow(null),
                     0xFFFF8B8B, false, false));
         }
 
