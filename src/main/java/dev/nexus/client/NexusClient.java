@@ -142,7 +142,7 @@ public final class NexusClient implements ClientModInitializer {
         ClickGui.initialize();
 
         LOGGER.info("NEXUS {} initialized ({} modules registered).",
-                "0.5.5", modules.all().size());
+                "0.5.6", modules.all().size());
     }
 
     public static ModuleRegistry modules() {
