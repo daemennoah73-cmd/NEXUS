@@ -12,6 +12,10 @@ import net.minecraft.world.phys.EntityHitResult;
 public final class ShieldBreakerModule extends Module {
     private final BooleanSetting restoreSlot =
             addBooleanSetting("Restore slot", "Return to the previously selected hotbar slot when the target stops blocking.", true);
+    private final BooleanSetting requireAttack =
+            addBooleanSetting("Require attack input", "Only switch to an axe while the attack button is held.", false);
+    private final BooleanSetting includeOffhand =
+            addBooleanSetting("Check offhand", "Do not switch if an axe is already held in the offhand.", true);
 
     private Player trackedPlayer;
     private int previousSlot = -1;
@@ -30,6 +34,7 @@ public final class ShieldBreakerModule extends Module {
         }
 
         if (!isEnabled() || trackedPlayer == null || trackedPlayer.isPassenger()
+                || (requireAttack.value() && !client.options.keyAttack.isDown())
                 || !(client.hitResult instanceof EntityHitResult hit)
                 || !(hit.getEntity() instanceof LivingEntity target)
                 || target.isRemoved() || !target.isAlive() || !target.isBlocking()) {
@@ -50,6 +55,8 @@ public final class ShieldBreakerModule extends Module {
         }
 
         if (manualOverride) return;
+
+        if (includeOffhand.value() && axeScore(trackedPlayer.getOffhandItem()) > 0) return;
 
         int selected = trackedPlayer.getInventory().getSelectedSlot();
         int bestSlot = -1;
