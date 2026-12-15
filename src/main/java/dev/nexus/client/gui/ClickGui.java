@@ -97,7 +97,9 @@ public final class ClickGui {
 
             int categoryTop = panelTop + 66;
             int categoryBottom = footerY - 38;
-            ModuleCategory[] categories = ModuleCategory.values();
+            ModuleCategory[] categories = java.util.Arrays.stream(ModuleCategory.values())
+                    .filter(category -> !NexusClient.modules().inCategory(category).isEmpty())
+                    .toArray(ModuleCategory[]::new);
             int categoryCount = categories.length;
             int availableCategoryHeight = Math.max(1, categoryBottom - categoryTop);
             int categoryColumns = availableCategoryHeight < categoryCount * 30 ? 2 : 1;
