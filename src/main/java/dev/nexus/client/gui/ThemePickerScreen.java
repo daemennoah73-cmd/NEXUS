@@ -68,7 +68,7 @@ public final class ThemePickerScreen extends Screen {
         int right = left + panelWidth;
         int bottom = top + panelHeight;
 
-        graphics.fill(0, 0, width, height, fade(0xE9081015, eased));
+        graphics.fill(0, 0, width, height, 0xD9081015);
         graphics.fill(left - 2, top - 2, right + 2, bottom + 2, fade(NexusTheme.glow(), eased));
         graphics.fill(left, top, right, bottom, fade(0xF2141E26, eased));
         graphics.outline(left, top, panelWidth, panelHeight, fade(0xFF344A4D, eased));
