@@ -170,7 +170,7 @@ public final class AdminToolsScreen extends Screen {
         graphics.fill(left, top, right, bottom, fade(0xF20D151B, open));
         graphics.fillGradient(left + 1, top + 1, right - 1, top + HEADER_HEIGHT,
                 fade(0xFF1B3032, open), fade(0xFF142329, open));
-        graphics.outline(left, top, panelWidth, panelHeight, fade(0xFF38534F, open));
+        graphics.outline(left, top, panelWidth, panelHeight, fade(NexusTheme.secondary(), open));
 
         int sweepWidth = Math.max(42, panelWidth / 5);
         int sweepTravel = Math.max(1, panelWidth - 44 - sweepWidth);
@@ -178,12 +178,12 @@ public final class AdminToolsScreen extends Screen {
         graphics.fill(sweepX, top + HEADER_HEIGHT - 2, sweepX + sweepWidth,
                 top + HEADER_HEIGHT, fade(NexusTheme.accent(), open * 0.48F));
         graphics.fill(left + 22, top + HEADER_HEIGHT, right - 22,
-                top + HEADER_HEIGHT + 1, fade(0xFF30443F, open));
+                top + HEADER_HEIGHT + 1, fade(NexusTheme.secondary(), open));
 
         int a = Math.round(255 * open);
         graphics.text(font, "NEXUS", left + 22, top + 17, (a << 24) | 0x00EAF5F1, true);
         graphics.text(font, "// ADMIN CONTROL", left + 108, top + 18,
-                (a << 24) | 0x0087DFD0, true);
+                (a << 24) | (NexusTheme.accent() & 0x00FFFFFF), true);
         graphics.text(font, "SERVER UTILITIES", left + 22, top + 41,
                 (a << 24) | 0x009BAEAA, false);
 
@@ -199,7 +199,7 @@ public final class AdminToolsScreen extends Screen {
 
         int footerTop = top + panelHeight - FOOTER_HEIGHT;
         graphics.fill(left + 1, footerTop, right - 1, bottom - 1, fade(0xFF101A20, open));
-        graphics.fill(left + 22, footerTop, right - 22, footerTop + 1, fade(0xFF2C4142, open));
+        graphics.fill(left + 22, footerTop, right - 22, footerTop + 1, fade(NexusTheme.secondary(), open));
         graphics.text(font, feedback, left + 22, bottom - 19,
                 fade(feedbackColor, open * (feedbackTicks < 8 ? 0.78F + feedbackTicks * 0.027F : 1.0F)), false);
         graphics.text(font, "ESC  /  CLOSE", right - font.width("ESC  /  CLOSE") - 22,
@@ -284,7 +284,7 @@ public final class AdminToolsScreen extends Screen {
             graphics.fill(x, y, x + 3, y + height,
                     fade(blend(0xFF34464A, accent, hover), reveal));
             graphics.outline(x, y, width, height,
-                    fade(blend(0x80384B4E, 0xCC87DFD0, hover), reveal));
+                    fade(blend(0x80384B4E, (0xCC000000 | (NexusTheme.accent() & 0x00FFFFFF)), hover), reveal));
 
             int textY = y + (height - Minecraft.getInstance().font.lineHeight) / 2;
             var font = Minecraft.getInstance().font;
