@@ -236,7 +236,8 @@ public final class ClickGui {
                     NexusTheme.secondary(), false, false));
 
             addRenderableWidget(new NexusButton(contentLeft, footerY, 104, 26,
-                    "NEXT COLOR", NexusTheme.name(), () -> false, NexusTheme::next,
+                    "THEME STUDIO", NexusTheme.name(), () -> false,
+                    () -> Minecraft.getInstance().setScreenAndShow(new ThemePickerScreen(this)),
                     NexusTheme.accent(), false, false));
 
             int closeWidth = 82;
@@ -282,7 +283,7 @@ public final class ClickGui {
             int sheenX = panelLeft + 20 + (int) ((0.5 + 0.5 * Math.sin(ambientPhase)) * Math.max(1, panelWidth - 80));
             graphics.fillGradient(Math.max(panelLeft + 1, sheenX - 34), panelTop + 2,
                     Math.min(panelLeft + panelWidth - 1, sheenX + 34), panelTop + 56,
-                    fade(0x087FE0D0, easedOpen), fade(NexusTheme.glow(), easedOpen));
+                    fade(NexusTheme.glow(), easedOpen * 0.35F), fade(NexusTheme.glow(), easedOpen));
             graphics.text(font, "NEXUS", panelLeft + 30, panelTop + 15, fade(0xFFF4FAF8, easedOpen), true);
             graphics.text(font, "CLIENT CONTROL  /  MODULE DECK", panelLeft + 30, panelTop + 32, fade(0xFF9BA9AD, easedOpen), true);
             long activeCount = NexusClient.modules().all().stream().filter(Module::isEnabled).count();
@@ -376,15 +377,15 @@ public final class ClickGui {
         }
 
         private static int categoryAccent(ModuleCategory category) {
-            return switch (category) {
-                case COMBAT -> 0xFFFF7777;
-                case MOVEMENT -> 0xFF8C9EFF;
-                case PLAYER -> 0xFFFFC078;
-                case WORLD -> 0xFFD8B66A;
-                case VISUAL -> 0xFF63B8FF;
-                case EXPLOIT -> 0xFFC28BFF;
-                case MISC -> 0xFF6ED6B2;
-            };
+            return NexusTheme.color(switch (category) {
+                case COMBAT -> 0;
+                case MOVEMENT -> 1;
+                case PLAYER -> 2;
+                case WORLD -> 0;
+                case VISUAL -> 1;
+                case EXPLOIT -> 2;
+                case MISC -> 0;
+            });
         }
 
         private void preserveSearchBeforeRebuild() {
@@ -669,6 +670,8 @@ public final class ClickGui {
         private float hover;
         private float reveal;
         private float selectedProgress;
+        private int ageTicks;
+        private final int revealDelay;
 
         private NexusButton(int x, int y, int width, int height, String label, String hint,
                             BooleanSupplier active, Runnable action, int accent,
@@ -682,12 +685,16 @@ public final class ClickGui {
             this.moduleCard = moduleCard;
             this.showStatePill = showStatePill;
             this.selectedProgress = active.getAsBoolean() ? 1.0F : 0.0F;
+            this.revealDelay = Math.min(14, Math.max(0, (y - 80) / 22)
+                    + Math.max(0, (x % 97) / 48));
         }
 
         private void animateFrame() {
             float targetHover = isHovered() ? 1.0F : 0.0F;
             hover += (targetHover - hover) * 0.24F;
-            reveal += (1.0F - reveal) * 0.30F;
+            ageTicks++;
+            float targetReveal = Math.max(0.0F, Math.min(1.0F, (ageTicks - revealDelay) / 7.0F));
+            reveal += (targetReveal - reveal) * 0.32F;
             float targetSelected = active.getAsBoolean() ? 1.0F : 0.0F;
             selectedProgress += (targetSelected - selectedProgress) * 0.22F;
         }
