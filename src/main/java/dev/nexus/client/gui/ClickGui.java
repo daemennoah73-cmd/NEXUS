@@ -22,7 +22,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -37,13 +36,13 @@ public final class ClickGui {
 
     private static final KeyMapping OPEN_GUI = KeyMappingHelper.registerKeyMapping(
             new KeyMapping("key.nexus.open_click_gui", InputConstants.Type.KEYBOARD,
-                    GLFW.GLFW_KEY_RIGHT_SHIFT, CATEGORY));
+                    344, CATEGORY));
 
     private ClickGui() {}
 
     public static void initialize() {
         // Keep the requested default shortcut deterministic even if an old keybind was saved.
-        OPEN_GUI.setKey(InputConstants.getKey(InputConstants.KEY_RIGHT_SHIFT));
+        OPEN_GUI.setKey(InputConstants.Type.KEYSYM.getOrCreate(344));
         KeyMapping.resetMapping();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (OPEN_GUI.consumeClick()) {
