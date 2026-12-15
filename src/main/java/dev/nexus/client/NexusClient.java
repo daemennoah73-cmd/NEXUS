@@ -54,6 +54,7 @@ import dev.nexus.client.module.impl.VelocityHudModule;
 import dev.nexus.client.module.impl.RotationHudModule;
 import dev.nexus.client.module.impl.TargetHudModule;
 import dev.nexus.client.module.impl.TotemCounterHudModule;
+import dev.nexus.client.module.impl.CombatStatusHudModule;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -68,6 +69,7 @@ public final class NexusClient implements ClientModInitializer {
     public void onInitializeClient() {
         modules = new ModuleRegistry();
         modules.register(new HudModule());
+        modules.register(new CombatStatusHudModule());
         modules.register(new FullbrightModule());
         modules.register(new ZoomModule());
         modules.register(new NoViewBobbingModule());
