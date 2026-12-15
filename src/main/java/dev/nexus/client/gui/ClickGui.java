@@ -106,7 +106,9 @@ public final class ClickGui {
                     : (sidebar - 28 - categoryGap) / 2;
             for (int index = 0; index < categoryCount; index++) {
                 ModuleCategory category = categories[index];
-                int count = NexusClient.modules().inCategory(category).size();
+                List<Module> categoryModules = NexusClient.modules().inCategory(category);
+                long enabledCount = categoryModules.stream().filter(Module::isEnabled).count();
+                String categoryStatus = enabledCount + "/" + categoryModules.size();
                 int categoryColumn = index / categoryRows;
                 int categoryRow = index % categoryRows;
                 int categoryX = panelLeft + 14 + categoryColumn * (categoryWidth + categoryGap);
@@ -114,7 +116,7 @@ public final class ClickGui {
                 addRenderableWidget(new NexusButton(
                         categoryX, categoryY, categoryWidth, Math.max(12, categoryStep - 2),
                         categoryLabel(category, categoryColumns > 1, categoryWidth < 45),
-                        categoryWidth < 45 ? "" : String.valueOf(count),
+                        categoryWidth < 45 ? "" : categoryStatus,
                         () -> selected == category,
                         () -> {
                             preserveSearchBeforeRebuild();
