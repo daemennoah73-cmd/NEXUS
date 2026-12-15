@@ -177,10 +177,10 @@ public final class AdminToolsScreen extends Screen {
         int right = left + panelWidth, bottom = top + panelHeight;
 
         graphics.fill(0, 0, width, height, 0xD6070D11);
-        graphics.fill(left - 2, top - 2, right + 2, bottom + 2, fade(0x503B756D, open));
-        graphics.fill(left, top, right, bottom, fade(0xF20D151B, open));
+        graphics.fill(left - 2, top - 2, right + 2, bottom + 2, fade(0x504C2674, open));
+        graphics.fill(left, top, right, bottom, fade(0xF2100D1A, open));
         graphics.fillGradient(left + 1, top + 1, right - 1, top + HEADER_HEIGHT,
-                fade(0xFF1B3032, open), fade(0xFF171020, open));
+                fade(0xFF241A35, open), fade(0xFF171020, open));
         graphics.outline(left, top, panelWidth, panelHeight, fade(NexusTheme.secondary(), open));
 
         int sweepWidth = Math.max(42, panelWidth / 5);
@@ -220,7 +220,7 @@ public final class AdminToolsScreen extends Screen {
             String page = (scrollOffset + 1) + "–" + (scrollOffset + visibleRows)
                     + " / " + COMMANDS.length;
             graphics.text(font, page, right - font.width(page) - 22,
-                    top + HEADER_HEIGHT + 5, fade(0xFF718984, open), false);
+                    top + HEADER_HEIGHT + 5, fade(0xFF9F82B8, open), false);
         }
     }
 
