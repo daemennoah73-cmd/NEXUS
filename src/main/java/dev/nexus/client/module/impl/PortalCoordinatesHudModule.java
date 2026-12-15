@@ -10,6 +10,8 @@ import net.minecraft.world.level.Level;
 
 public final class PortalCoordinatesHudModule extends Module {
     private static PortalCoordinatesHudModule instance;
+    private final dev.nexus.client.module.NumberSetting xOffset = addNumberSetting("X offset", "Horizontal HUD position.", 8, 0, 300, 4);
+    private final dev.nexus.client.module.NumberSetting yOffset = addNumberSetting("Y offset", "Vertical HUD position.", 56, 0, 220, 4);
 
     public PortalCoordinatesHudModule() {
         super("Portal Coordinates", "Converts your position to the matching Nether or Overworld portal coordinates.", ModuleCategory.WORLD);
@@ -30,6 +32,6 @@ public final class PortalCoordinatesHudModule extends Module {
         int x = (int) Math.floor(client.player.getX() * scale);
         int z = (int) Math.floor(client.player.getZ() * scale);
         String line = destination + " PORTAL  X " + x + "  Z " + z;
-        graphics.text(client.font, line, 8, 56, 0xFFFFBFA3, true);
+        graphics.text(client.font, line, (int) instance.xOffset.value(), (int) instance.yOffset.value(), 0xFFFFBFA3, true);
     }
 }
