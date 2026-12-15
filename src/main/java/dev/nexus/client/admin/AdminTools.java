@@ -29,7 +29,7 @@ public final class AdminTools {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (OPEN_ADMIN_TOOLS.consumeClick()) {
                 if (client.player != null && client.getConnection() != null) {
-                    client.setScreenAndShow(new AdminToolsScreen());
+                    client.setScreenAndShow(new AdminToolsScreen(null));
                 }
             }
         });
