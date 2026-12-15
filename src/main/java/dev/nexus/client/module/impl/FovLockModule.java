@@ -2,9 +2,11 @@ package dev.nexus.client.module.impl;
 
 import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
+import dev.nexus.client.module.NumberSetting;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 public final class FovLockModule extends Module {
+    private final NumberSetting targetFov = addNumberSetting("Target FOV", "Field of view to maintain while enabled.", 90, 30, 110, 1);
     private Integer previousFov;
 
     public FovLockModule() {
@@ -15,7 +17,7 @@ public final class FovLockModule extends Module {
                 if (previousFov == null) {
                     previousFov = ZoomModule.getRestoreFov(client.options.fov().get());
                 }
-                if (!ZoomModule.isZoomKeyDown()) client.options.fov().set(90);
+                if (!ZoomModule.isZoomKeyDown()) client.options.fov().set(targetFov.value().intValue());
             } else if (previousFov != null) {
                 if (ZoomModule.isZoomKeyDown()) {
                     ZoomModule.setRestoreFov(previousFov);
