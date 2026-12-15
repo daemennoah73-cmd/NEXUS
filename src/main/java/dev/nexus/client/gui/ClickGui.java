@@ -238,7 +238,7 @@ public final class ClickGui {
             int closeWidth = 82;
             int closeX = panelLeft + panelWidth - closeWidth - 14;
             addRenderableWidget(new NexusButton(closeX, footerY, closeWidth, 26,
-                    "CLOSE", "ESC", () -> false, this::onClose,
+                    "CLOSE", "ESC", () -> false, () -> Minecraft.getInstance().setScreen(null),
                     0xFFFF8B8B, false, false));
         }
 
@@ -407,9 +407,10 @@ public final class ClickGui {
         @Override
         public void tick() {
             super.tick();
-            openProgress = Math.min(1.0F, openProgress + 0.12F);
+            openProgress = Math.min(1.0F, openProgress + 0.16F);
             contentProgress = Math.min(1.0F, contentProgress + 0.16F);
             ambientPhase += 0.045F;
+            for (var child : children()) if (child instanceof NexusButton button) button.animateFrame();
         }
 
         private static float easeOutCubic(float value) {
@@ -677,12 +678,16 @@ public final class ClickGui {
             this.selectedProgress = active.getAsBoolean() ? 1.0F : 0.0F;
         }
 
+        private void animateFrame() {
+            float targetHover = isHovered() ? 1.0F : 0.0F;
+            hover += (targetHover - hover) * 0.24F;
+            float targetSelected = active.getAsBoolean() ? 1.0F : 0.0F;
+            selectedProgress += (targetSelected - selectedProgress) * 0.22F;
+        }
+
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
             boolean selected = active.getAsBoolean();
-            float target = isHovered() ? 1.0F : 0.0F;
-            hover += (target - hover) * 0.24F;
-            selectedProgress += ((selected ? 1.0F : 0.0F) - selectedProgress) * 0.22F;
             int base = blend(0xC9141E26, 0xD91C3435, selectedProgress);
             int hovered = blend(0xDD202D34, 0xED24433F, selectedProgress);
             int background = blend(base, hovered, hover);
