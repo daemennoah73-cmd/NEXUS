@@ -49,6 +49,16 @@ public final class NexusTheme {
     }
 
     public static String name() { load(); return PALETTES[selected].name(); }
+    public static String name(int index) { return index >= 0 && index < PALETTES.length ? PALETTES[index].name() : name(); }
+    public static int color(int index, int variant) {
+        if (index < 0 || index >= PALETTES.length) return accent();
+        Palette palette = PALETTES[index];
+        return switch (Math.floorMod(variant, 3)) {
+            case 0 -> palette.accent();
+            case 1 -> palette.secondary();
+            default -> palette.tertiary();
+        };
+    }
     public static int accent() { load(); return PALETTES[selected].accent(); }
     public static int secondary() { load(); return PALETTES[selected].secondary(); }
     public static int glow() { load(); return PALETTES[selected].glow(); }
