@@ -354,6 +354,17 @@ public final class ClickGui {
             }
         }
 
+        @Override
+        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+            // Enter applies the current search just like clicking SEARCH.
+            if (keyCode == InputConstants.KEY_ENTER
+                    && searchField != null && searchField.isFocused()) {
+                applySearch();
+                return true;
+            }
+            return super.keyPressed(keyCode, scanCode, modifiers);
+        }
+
         private void applySearch() {
             searchDraft = searchField == null ? "" : searchField.getValue();
             searchQuery = searchDraft.trim();
