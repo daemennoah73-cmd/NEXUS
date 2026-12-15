@@ -46,7 +46,15 @@ public final class ClickGui {
         KeyMapping.resetMapping();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (OPEN_GUI.consumeClick()) {
-                if (client.player != null) client.setScreenAndShow(new ClickGuiScreen());
+                if (client.player == null) continue;
+                // Right Shift is a true open/close toggle for every NEXUS screen,
+                // including module settings, Theme Studio and server utilities.
+                if (client.screen != null
+                        && client.screen.getTitle().getString().startsWith("NEXUS //")) {
+                    client.setScreenAndShow(null);
+                } else {
+                    client.setScreenAndShow(new ClickGuiScreen());
+                }
             }
         });
     }
