@@ -113,7 +113,8 @@ public final class ClickGui {
                 int categoryY = categoryTop + categoryRow * categoryStep;
                 addRenderableWidget(new NexusButton(
                         categoryX, categoryY, categoryWidth, Math.max(12, categoryStep - 2),
-                        categoryLabel(category, categoryColumns > 1), String.valueOf(count),
+                        categoryLabel(category, categoryColumns > 1, categoryWidth < 45),
+                        categoryWidth < 45 ? "" : String.valueOf(count),
                         () -> selected == category,
                         () -> {
                             selected = category;
@@ -305,8 +306,20 @@ public final class ClickGui {
             return name.substring(0, 1) + name.substring(1).toLowerCase();
         }
 
-        private static String categoryLabel(ModuleCategory category, boolean compact) {
+        private static String categoryLabel(ModuleCategory category, boolean compact,
+                                             boolean ultraCompact) {
             if (!compact) return shortName(category).toUpperCase();
+            if (ultraCompact) {
+                return switch (category) {
+                    case COMBAT -> "CBT";
+                    case MOVEMENT -> "MOV";
+                    case PLAYER -> "PLY";
+                    case WORLD -> "WRL";
+                    case VISUAL -> "VIS";
+                    case EXPLOIT -> "EXP";
+                    case MISC -> "MSC";
+                };
+            }
             return switch (category) {
                 case COMBAT -> "COMB";
                 case MOVEMENT -> "MOVE";
