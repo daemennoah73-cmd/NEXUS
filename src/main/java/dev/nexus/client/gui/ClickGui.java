@@ -437,6 +437,8 @@ public final class ClickGui {
         private int settingsListTop;
         private int settingsListBottom;
         private int visibleSettings;
+        private float openProgress;
+        private float ambientPhase;
 
         private ModuleSettingsScreen(Module module, Screen parent) {
             super(Component.literal("NEXUS // " + module.name() + " SETTINGS"));
@@ -447,6 +449,7 @@ public final class ClickGui {
         @Override
         protected void init() {
             clearWidgets();
+            addRenderableWidget(new SettingsPanelBackground(this));
             int panelWidth = Math.min(520, Math.max(220, width - 24));
             int left = (width - panelWidth) / 2;
             int top = Math.max(16, (height - 300) / 2);
@@ -549,6 +552,47 @@ public final class ClickGui {
         }
 
         @Override
+        public void tick() {
+            super.tick();
+            openProgress = Math.min(1.0F, openProgress + 0.14F);
+            ambientPhase += 0.045F;
+        }
+
+        private void drawPanel(GuiGraphicsExtractor graphics) {
+            float eased = 1.0F - (float) Math.pow(1.0F - openProgress, 3.0);
+            int panelWidth = Math.min(520, Math.max(220, width - 24));
+            int left = (width - panelWidth) / 2;
+            int top = Math.max(16, (height - 300) / 2);
+            int panelTop = Math.max(8, top - 14);
+            int panelBottom = Math.max(panelTop + 120, height - 18);
+            graphics.fillGradient(0, 0, width, height,
+                    fade(0xE6091014, eased), fade(0xF20D151B, eased));
+            graphics.fill(left, panelTop, left + panelWidth, panelBottom,
+                    fade(0xF2151E26, eased));
+            graphics.outline(left, panelTop, panelWidth, panelBottom - panelTop,
+                    fade(0xFF30434A, eased));
+            graphics.fillGradient(left + 1, panelTop + 1, left + panelWidth - 1,
+                    panelTop + 55, fade(0xFF1D3033, eased), fade(0xFF111B22, eased));
+            graphics.fill(left + 15, panelTop + 14, left + 19, panelTop + 40,
+                    fade(0xFF87DFD0, eased));
+            int sheenX = left + 20 + (int) ((0.5 + 0.5 * Math.sin(ambientPhase))
+                    * Math.max(1, panelWidth - 80));
+            graphics.fillGradient(Math.max(left + 1, sheenX - 30), panelTop + 2,
+                    Math.min(left + panelWidth - 1, sheenX + 30), panelTop + 53,
+                    fade(0x087FE0D0, eased), fade(0x327FE0D0, eased));
+            graphics.text(font, module.name().toUpperCase() + "  /  CONFIGURATION",
+                    left + 29, panelTop + 19, fade(0xFFF0F7F5, eased), true);
+            graphics.horizontalLine(left + 14, panelTop + 56,
+                    left + panelWidth - 14, fade(0xFF2A3943, eased));
+        }
+
+        private static int fade(int color, float progress) {
+            int alpha = Math.round(((color >>> 24) & 255)
+                    * Math.max(0.0F, Math.min(1.0F, progress)));
+            return (color & 0x00FFFFFF) | (alpha << 24);
+        }
+
+        @Override
         public void onClose() {
             Minecraft.getInstance().setScreenAndShow(parent);
         }
@@ -556,6 +600,26 @@ public final class ClickGui {
         @Override
         public boolean isPauseScreen() {
             return false;
+        }
+    }
+
+    private static final class SettingsPanelBackground extends AbstractWidget {
+        private final ModuleSettingsScreen owner;
+
+        private SettingsPanelBackground(ModuleSettingsScreen owner) {
+            super(0, 0, owner.width, owner.height, Component.empty());
+            this.owner = owner;
+            this.active = false;
+        }
+
+        @Override
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+            owner.drawPanel(graphics);
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput builder) {
+            // Decorative background; no narration needed.
         }
     }
 
@@ -589,6 +653,7 @@ public final class ClickGui {
         private final boolean showStatePill;
         private float hover;
         private float reveal;
+        private float selectedProgress;
 
         private NexusButton(int x, int y, int width, int height, String label, String hint,
                             BooleanSupplier active, Runnable action, int accent,
@@ -609,15 +674,16 @@ public final class ClickGui {
             float target = isHovered() ? 1.0F : 0.0F;
             hover += (target - hover) * 0.24F;
             reveal += (1.0F - reveal) * 0.20F;
-            int base = selected ? 0xD91C3435 : 0xC9141E26;
-            int hovered = selected ? 0xED24433F : 0xDD202D34;
+            selectedProgress += ((selected ? 1.0F : 0.0F) - selectedProgress) * 0.22F;
+            int base = blend(0xC9141E26, 0xD91C3435, selectedProgress);
+            int hovered = blend(0xDD202D34, 0xED24433F, selectedProgress);
             int background = blend(base, hovered, hover);
             background = blend(0x00141E26, background, reveal);
             graphics.fill(getX(), getY(), getX() + width, getY() + height, background);
             graphics.fill(getX(), getY(), getX() + 3, getY() + height,
-                    fade(selected ? accent : 0xFF304149, reveal));
+                    fade(blend(0xFF304149, accent, selectedProgress), reveal));
             graphics.outline(getX(), getY(), width, height,
-                    fade(selected ? (0xAA000000 | (accent & 0x00FFFFFF)) : 0x70495B60, reveal));
+                    fade(blend(0x70495B60, 0xAA000000 | (accent & 0x00FFFFFF), selectedProgress), reveal));
 
             var font = Minecraft.getInstance().font;
             if (moduleCard) {
@@ -630,13 +696,13 @@ public final class ClickGui {
                     String state = selected ? "ON" : "OFF";
                     int pillWidth = 34;
                     int pillX = getX() + width - pillWidth - 9;
-                    int pillColor = selected ? 0xFF164C40 : 0xFF2A3548;
+                    int pillColor = blend(0xFF2A3548, 0xFF164C40, selectedProgress);
                     graphics.fill(pillX, getY() + 12, pillX + pillWidth, getY() + 31, pillColor);
                     graphics.outline(pillX, getY() + 12, pillWidth, 19,
                             selected ? 0xFF43B99B : 0xFF43536C);
                     graphics.text(font, state,
                             pillX + (pillWidth - font.width(state)) / 2,
-                            getY() + 18, selected ? 0xFFB8F4E4 : 0xFFAFBED3, true);
+                            getY() + 18, fade(blend(0xFFAFBED3, 0xFFB8F4E4, selectedProgress), reveal), true);
                 }
             } else {
                 int textY = getY() + (height - font.lineHeight) / 2;
