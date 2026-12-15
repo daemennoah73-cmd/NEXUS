@@ -22,6 +22,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -36,7 +37,7 @@ public final class ClickGui {
 
     private static final KeyMapping OPEN_GUI = KeyMappingHelper.registerKeyMapping(
             new KeyMapping("key.nexus.open_click_gui", InputConstants.Type.KEYBOARD,
-                    InputConstants.KEY_RIGHT_SHIFT, CATEGORY));
+                    GLFW.GLFW_KEY_RIGHT_SHIFT, CATEGORY));
 
     private ClickGui() {}
 
