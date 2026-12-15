@@ -30,6 +30,7 @@ public final class AdminToolsScreen extends Screen {
             {"WORLD SPAWN", "setworldspawn", "SAVE WORLD", "save-all"}
     };
 
+    private final Screen parent;
     private int panelLeft, panelTop, panelWidth, panelHeight;
     private int scrollOffset, visibleRows;
     private int elapsedTicks;
@@ -39,8 +40,9 @@ public final class AdminToolsScreen extends Screen {
     private String feedback = "READY  /  COMMANDS ARE SENT TO THE CURRENT SERVER";
     private int feedbackColor = 0xFFB3A1C7;
 
-    public AdminToolsScreen() {
-        super(Component.literal("NEXUS // ADMIN CONTROL"));
+    public AdminToolsScreen(Screen parent) {
+        super(Component.literal("NEXUS // SERVER UTILITIES"));
+        this.parent = parent;
     }
 
     @Override
@@ -90,7 +92,7 @@ public final class AdminToolsScreen extends Screen {
                 NexusTheme.accent(), 20, this));
         addRenderableWidget(new AdminActionButton(
                 innerLeft + innerWidth - 104, footerTop + 43, 104, 24,
-                "CLOSE UI", "Return to game", this::closeScreen,
+                "BACK TO NEXUS", "Return to the module dashboard", this::closeScreen,
                 0xFFFF8B8B, 21, this));
     }
 
@@ -102,7 +104,7 @@ public final class AdminToolsScreen extends Screen {
 
     private void closeScreen() {
         if (commandField != null) commandDraft = commandField.getValue();
-        Minecraft.getInstance().setScreenAndShow(null);
+        Minecraft.getInstance().setScreenAndShow(parent);
     }
 
     private void runCommand(String rawCommand) {
@@ -191,9 +193,9 @@ public final class AdminToolsScreen extends Screen {
 
         int a = Math.round(255 * open);
         graphics.text(font, "NEXUS", left + 22, top + 17, (a << 24) | 0x00EAF5F1, true);
-        graphics.text(font, "// ADMIN CONTROL", left + 108, top + 18,
+        graphics.text(font, "// SERVER UTILITIES", left + 108, top + 18,
                 (a << 24) | (NexusTheme.accent() & 0x00FFFFFF), true);
-        graphics.text(font, "SERVER UTILITIES", left + 22, top + 41,
+        graphics.text(font, "PLAYER ACTIONS  /  WORLD TOOLS  /  COMMAND CONSOLE", left + 22, top + 41,
                 (a << 24) | 0x009BAEAA, false);
 
         String session = Minecraft.getInstance().getConnection() == null ? "OFFLINE" : "CONNECTED";
@@ -211,7 +213,7 @@ public final class AdminToolsScreen extends Screen {
         graphics.fill(left + 22, footerTop, right - 22, footerTop + 1, fade(NexusTheme.secondary(), open));
         graphics.text(font, feedback, left + 22, bottom - 19,
                 fade(feedbackColor, open * (feedbackTicks < 8 ? 0.78F + feedbackTicks * 0.027F : 1.0F)), false);
-        graphics.text(font, "CLOSE WITH BUTTON", right - font.width("CLOSE WITH BUTTON") - 22,
+        graphics.text(font, "BACK TO NEXUS", right - font.width("BACK TO NEXUS") - 22,
                 bottom - 19, fade(0xFF7C918D, open), false);
 
         if (COMMANDS.length > visibleRows) {
