@@ -2,9 +2,11 @@ package dev.nexus.client.module.impl;
 
 import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
+import dev.nexus.client.module.NumberSetting;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 public final class AirJumpModule extends Module {
+    private final NumberSetting jumpVelocity = addNumberSetting("Jump velocity", "Upward velocity for the mid-air jump.", 0.42, 0.20, 0.80, 0.02);
     private boolean jumpWasDown;
 
     public AirJumpModule() {
@@ -13,7 +15,7 @@ public final class AirJumpModule extends Module {
             if (!isEnabled() || client.player == null || client.options == null) return;
             boolean jumpDown = client.options.keyJump.isDown();
             if (jumpDown && !jumpWasDown && !client.player.onGround()) {
-                client.player.setDeltaMovement(client.player.getDeltaMovement().x, 0.42, client.player.getDeltaMovement().z);
+                client.player.setDeltaMovement(client.player.getDeltaMovement().x, jumpVelocity.value(), client.player.getDeltaMovement().z);
             }
             jumpWasDown = jumpDown;
         });
