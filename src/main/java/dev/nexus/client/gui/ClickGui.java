@@ -35,7 +35,7 @@ public final class ClickGui {
 
     private static final KeyMapping OPEN_GUI = KeyMappingHelper.registerKeyMapping(
             new KeyMapping("key.nexus.open_click_gui", InputConstants.Type.KEYBOARD,
-                    InputConstants.KEY_G, CATEGORY));
+                    InputConstants.KEY_RIGHT_SHIFT, CATEGORY));
 
     private ClickGui() {}
 
@@ -353,7 +353,7 @@ public final class ClickGui {
             String browseHint = totalRows > rowsPerPage
                     ? "SCROLL TO BROWSE  ·  " + (scrollRow + 1) + "-" +
                       Math.min(totalRows, scrollRow + rowsPerPage) + " / " + totalRows + " ROWS"
-                    : "G  OPEN/CLOSE     ESC  CLOSE";
+                    : "RIGHT SHIFT  OPEN/CLOSE";
             graphics.text(font, browseHint, panelLeft + 16, footerY - 19, 0xFF74849C, true);
             String themeLabel = "THEME  /  " + NexusTheme.name();
             graphics.text(font, themeLabel,
