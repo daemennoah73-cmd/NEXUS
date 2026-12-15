@@ -574,7 +574,7 @@ public final class ClickGui {
             var font = Minecraft.getInstance().font;
             if (moduleCard) {
                 // Reserve the right edge for the CFG button and enabled-state pill.
-                String title = trim(font, label, Math.max(20, width - 76));
+                String title = trim(font, label, Math.max(20, width - 100));
                 graphics.text(font, title, getX() + 11, getY() + 7, 0xFFF0F4FC, true);
                 String detail = trim(font, hint, Math.max(20, width - 68));
                 graphics.text(font, detail, getX() + 11, getY() + 25, 0xFF95A4BA, true);
