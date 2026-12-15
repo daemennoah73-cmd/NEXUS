@@ -165,7 +165,7 @@ public final class AdminToolsScreen extends Screen {
         int left = panelLeft, top = panelTop + lift;
         int right = left + panelWidth, bottom = top + panelHeight;
 
-        graphics.fill(0, 0, width, height, fade(0xD6070D11, open));
+        graphics.fill(0, 0, width, height, 0xD6070D11);
         graphics.fill(left - 2, top - 2, right + 2, bottom + 2, fade(0x503B756D, open));
         graphics.fill(left, top, right, bottom, fade(0xF20D151B, open));
         graphics.fillGradient(left + 1, top + 1, right - 1, top + HEADER_HEIGHT,
