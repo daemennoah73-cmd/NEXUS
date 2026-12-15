@@ -304,6 +304,13 @@ public final class ClickGui {
                     panelTop + panelHeight - 1, 0x9C10191F);
             graphics.fill(panelLeft + sidebar, panelTop + 59,
                     panelLeft + sidebar + 1, panelTop + panelHeight - 1, 0xFF2A3943);
+            // Fine technical grid gives the dark surface depth without competing with cards.
+            for (int gx = contentLeft + 18; gx < contentLeft + contentWidth; gx += 42) {
+                graphics.fill(gx, contentTop - 3, gx + 1, footerY - 13, 0x101D3437);
+            }
+            for (int gy = contentTop + 20; gy < footerY - 12; gy += 42) {
+                graphics.fill(contentLeft, gy, contentLeft + contentWidth, gy + 1, 0x101D3437);
+            }
             graphics.text(font, "CATEGORIES", panelLeft + 16, panelTop + 48, 0xFF9BA9AD, true);
             if (selectedCategoryWidth > 0) {
                 graphics.fill(selectedCategoryX - 3, selectedCategoryY + 3,
