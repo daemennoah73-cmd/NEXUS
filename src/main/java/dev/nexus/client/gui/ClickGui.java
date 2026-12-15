@@ -66,6 +66,7 @@ public final class ClickGui {
         private int totalRows;
         private int visibleModuleCount;
         private String searchQuery = "";
+        private String searchDraft = "";
         private EditBox searchField;
         private float openProgress;
 
@@ -137,7 +138,7 @@ public final class ClickGui {
             searchField = new EditBox(this.font, contentLeft, searchY, inputWidth, 22,
                     Component.literal("Search modules"));
             searchField.setMaxLength(64);
-            searchField.setValue(searchQuery);
+            searchField.setValue(searchDraft);
             searchField.setBordered(false);
             searchField.setTextColor(0xFFEAF0FC);
             searchField.setSuggestion("search every module...");
@@ -349,18 +350,20 @@ public final class ClickGui {
 
         private void preserveSearchBeforeRebuild() {
             if (searchField != null) {
-                searchQuery = searchField.getValue().trim();
+                searchDraft = searchField.getValue();
             }
         }
 
         private void applySearch() {
-            searchQuery = searchField == null ? "" : searchField.getValue().trim();
+            searchDraft = searchField == null ? "" : searchField.getValue();
+            searchQuery = searchDraft.trim();
             scrollRow = 0;
             rebuildWidgets();
         }
 
         private void clearSearch() {
             searchQuery = "";
+            searchDraft = "";
             scrollRow = 0;
             rebuildWidgets();
         }
