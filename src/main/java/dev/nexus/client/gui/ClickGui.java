@@ -631,12 +631,17 @@ public final class ClickGui {
         }
 
         private static String trim(net.minecraft.client.gui.Font font, String text, int maxWidth) {
+            if (maxWidth <= 0) return "";
             if (font.width(text) <= maxWidth) return text;
+
+            String ellipsis = "...";
+            if (font.width(ellipsis) > maxWidth) return "";
+
             String shortened = text;
-            while (shortened.length() > 3 && font.width(shortened + "...") > maxWidth) {
+            while (!shortened.isEmpty() && font.width(shortened + ellipsis) > maxWidth) {
                 shortened = shortened.substring(0, shortened.length() - 1);
             }
-            return shortened + "...";
+            return shortened + ellipsis;
         }
 
         private static int blend(int from, int to, float amount) {
