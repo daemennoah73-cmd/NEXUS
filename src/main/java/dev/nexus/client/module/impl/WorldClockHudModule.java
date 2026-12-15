@@ -24,7 +24,7 @@ public final class WorldClockHudModule extends Module {
         if (instance == null || !instance.isEnabled() || !HudModule.isMasterEnabled()
                 || client.level == null || client.player == null || client.gui.hud.isHidden()) return;
 
-        long ticks = Math.floorMod(client.level.getLevelData().getDayTime(), 24000L);
+        long ticks = Math.floorMod(client.level.getGameTime(), 24000L);
         int hours = (int) ((ticks / 1000L + 6L) % 24L);
         int minutes = (int) ((ticks % 1000L) * 60L / 1000L);
         String line = String.format(java.util.Locale.ROOT, "WORLD TIME  %02d:%02d", hours, minutes);
