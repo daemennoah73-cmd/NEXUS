@@ -9,6 +9,8 @@ import net.minecraft.resources.Identifier;
 
 public final class BiomeHudModule extends Module {
     private static BiomeHudModule instance;
+    private final dev.nexus.client.module.NumberSetting xOffset = addNumberSetting("X offset", "Horizontal HUD position.", 8, 0, 300, 4);
+    private final dev.nexus.client.module.NumberSetting yOffset = addNumberSetting("Y offset", "Vertical HUD position.", 32, 0, 220, 4);
 
     public BiomeHudModule() {
         super("Biome HUD", "Displays the biome you are currently standing in.", ModuleCategory.WORLD);
@@ -26,6 +28,6 @@ public final class BiomeHudModule extends Module {
 
         String biome = client.level.getBiome(client.player.blockPosition()).toString();
         graphics.text(client.font, "BIOME  " + biome.toUpperCase(java.util.Locale.ROOT),
-                8, 32, 0xFFC9E8D0, true);
+                (int) instance.xOffset.value(), (int) instance.yOffset.value(), 0xFFC9E8D0, true);
     }
 }
