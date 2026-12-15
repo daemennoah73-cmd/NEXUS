@@ -25,6 +25,7 @@ import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
@@ -51,8 +52,13 @@ public final class ClickGui {
         private static final int SIDEBAR_WIDTH = 154;
         private static final int CARD_HEIGHT = 40;
         private static final int CARD_GAP = 6;
+        private static ModuleCategory rememberedCategory = ModuleCategory.MOVEMENT;
+        private static String rememberedSearchQuery = "";
+        private static String rememberedSearchDraft = "";
+        private static final EnumMap<ModuleCategory, Integer> CATEGORY_SCROLL =
+                new EnumMap<>(ModuleCategory.class);
 
-        private ModuleCategory selected = ModuleCategory.MOVEMENT;
+        private ModuleCategory selected = rememberedCategory;
         private int scrollRow;
         private int panelLeft;
         private int panelTop;
@@ -66,8 +72,8 @@ public final class ClickGui {
         private int columns;
         private int totalRows;
         private int visibleModuleCount;
-        private String searchQuery = "";
-        private String searchDraft = "";
+        private String searchQuery = rememberedSearchQuery;
+        private String searchDraft = rememberedSearchDraft;
         private EditBox searchField;
         private float openProgress = 0.0F;
         private float ambientPhase;
@@ -79,6 +85,7 @@ public final class ClickGui {
 
         private ClickGuiScreen() {
             super(Component.literal("NEXUS // CONTROL CENTER"));
+            scrollRow = CATEGORY_SCROLL.getOrDefault(selected, 0);
         }
 
         @Override
@@ -136,8 +143,10 @@ public final class ClickGui {
                         () -> selected == category,
                         () -> {
                             preserveSearchBeforeRebuild();
+                            CATEGORY_SCROLL.put(selected, scrollRow);
                             selected = category;
-                            scrollRow = 0;
+                            rememberedCategory = category;
+                            scrollRow = CATEGORY_SCROLL.getOrDefault(category, 0);
                             contentProgress = 0.0F;
                             rebuildWidgets();
                         },
@@ -406,12 +415,24 @@ public final class ClickGui {
         private void preserveSearchBeforeRebuild() {
             if (searchField != null) {
                 searchDraft = searchField.getValue();
+                rememberedSearchDraft = searchDraft;
             }
+        }
+
+        @Override
+        public void onClose() {
+            preserveSearchBeforeRebuild();
+            rememberedCategory = selected;
+            rememberedSearchQuery = searchQuery;
+            CATEGORY_SCROLL.put(selected, scrollRow);
+            super.onClose();
         }
 
         private void applySearch() {
             searchDraft = searchField == null ? "" : searchField.getValue();
             searchQuery = searchDraft.trim();
+            rememberedSearchQuery = searchQuery;
+            rememberedSearchDraft = searchDraft;
             scrollRow = 0;
             contentProgress = 0.0F;
             rebuildWidgets();
@@ -420,6 +441,8 @@ public final class ClickGui {
         private void clearSearch() {
             searchQuery = "";
             searchDraft = "";
+            rememberedSearchQuery = "";
+            rememberedSearchDraft = "";
             scrollRow = 0;
             contentProgress = 0.0F;
             rebuildWidgets();
