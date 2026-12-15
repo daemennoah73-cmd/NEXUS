@@ -37,7 +37,7 @@ public final class AdminToolsScreen extends Screen {
     private EditBox commandField;
     private String commandDraft = "time set day";
     private String feedback = "READY  /  COMMANDS ARE SENT TO THE CURRENT SERVER";
-    private int feedbackColor = 0xFF91A5A6;
+    private int feedbackColor = 0xFFB3A1C7;
 
     public AdminToolsScreen() {
         super(Component.literal("NEXUS // ADMIN CONTROL"));
@@ -178,7 +178,7 @@ public final class AdminToolsScreen extends Screen {
         graphics.fill(left - 2, top - 2, right + 2, bottom + 2, fade(0x503B756D, open));
         graphics.fill(left, top, right, bottom, fade(0xF20D151B, open));
         graphics.fillGradient(left + 1, top + 1, right - 1, top + HEADER_HEIGHT,
-                fade(0xFF1B3032, open), fade(0xFF142329, open));
+                fade(0xFF1B3032, open), fade(0xFF171020, open));
         graphics.outline(left, top, panelWidth, panelHeight, fade(NexusTheme.secondary(), open));
 
         int sweepWidth = Math.max(42, panelWidth / 5);
@@ -207,7 +207,7 @@ public final class AdminToolsScreen extends Screen {
                 (a << 24) | (session.equals("CONNECTED") ? 0x00B9C9C4 : 0x00FFAAAA), false);
 
         int footerTop = top + panelHeight - FOOTER_HEIGHT;
-        graphics.fill(left + 1, footerTop, right - 1, bottom - 1, fade(0xFF101A20, open));
+        graphics.fill(left + 1, footerTop, right - 1, bottom - 1, fade(0xFF100D19, open));
         graphics.fill(left + 22, footerTop, right - 22, footerTop + 1, fade(NexusTheme.secondary(), open));
         graphics.text(font, feedback, left + 22, bottom - 19,
                 fade(feedbackColor, open * (feedbackTicks < 8 ? 0.78F + feedbackTicks * 0.027F : 1.0F)), false);
@@ -291,7 +291,7 @@ public final class AdminToolsScreen extends Screen {
             int background = blend(0xD0142026, 0xF0213737, hover);
             graphics.fill(x, y, x + width, y + height, fade(background, reveal));
             graphics.fill(x, y, x + 3, y + height,
-                    fade(blend(0xFF34464A, accent, hover), reveal));
+                    fade(blend(0xFF3A2A50, accent, hover), reveal));
             graphics.outline(x, y, width, height,
                     fade(blend(0x80384B4E, (0xCC000000 | (NexusTheme.accent() & 0x00FFFFFF)), hover), reveal));
 
@@ -308,7 +308,7 @@ public final class AdminToolsScreen extends Screen {
                 }
                 if (available > 18 && font.width(hint) <= available) {
                     graphics.text(font, hint, x + width - font.width(hint) - 11,
-                            textY, fade(0xFF829995, reveal), false);
+                            textY, fade(0xFF9F8CB8, reveal), false);
                 }
             }
             if (hover > 0.02F) {
