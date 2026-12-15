@@ -120,7 +120,7 @@ public final class ClickGui {
                             scrollRow = 0;
                             rebuildWidgets();
                         },
-                        0xFF7C8CFF, false, false
+                        categoryAccent(category), false, false
                 ));
             }
 
