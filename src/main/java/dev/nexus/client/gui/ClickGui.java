@@ -164,7 +164,8 @@ public final class ClickGui {
             List<Module> modules = new ArrayList<>(sourceModules.stream()
                     .filter(module -> needle.isEmpty()
                             || module.name().toLowerCase(Locale.ROOT).contains(needle)
-                            || module.description().toLowerCase(Locale.ROOT).contains(needle))
+                            || module.description().toLowerCase(Locale.ROOT).contains(needle)
+                            || module.category().name().toLowerCase(Locale.ROOT).contains(needle))
                     .toList());
             visibleModuleCount = modules.size();
             totalRows = Math.max(1, (modules.size() + columns - 1) / columns);
