@@ -307,7 +307,7 @@ public final class ClickGui {
                     Math.min(panelLeft + panelWidth - 1, sheenX + 34), panelTop + 56,
                     fade(NexusTheme.glow(), easedOpen * 0.35F), fade(NexusTheme.glow(), easedOpen));
             graphics.text(font, "NEXUS", panelLeft + 30, panelTop + 15, fade(0xFFF4FAF8, easedOpen), true);
-            graphics.text(font, "CLIENT CONTROL  /  MODULE DECK", panelLeft + 30, panelTop + 32, fade(0xFFB2A5C4, easedOpen), true);
+            graphics.text(font, "CLIENT CONTROL  /  MODULE DECK", panelLeft + 30, panelTop + 32, fade(0xFFC7B4DF, easedOpen), true);
             long activeCount = NexusClient.modules().all().stream().filter(Module::isEnabled).count();
             String live = activeCount + " ACTIVE  ·  " + NexusClient.modules().all().size() + " TOTAL";
             graphics.text(font, live, panelLeft + panelWidth - font.width(live) - 18,
@@ -358,7 +358,7 @@ public final class ClickGui {
                 int thumbTravel = trackHeight - thumbHeight;
                 int thumbY = trackTop + (maxScroll == 0 ? 0
                         : thumbTravel * scrollRow / maxScroll);
-                graphics.fill(trackX, trackTop, trackX + 3, trackTop + trackHeight, 0x70495B60);
+                graphics.fill(trackX, trackTop, trackX + 3, trackTop + trackHeight, 0x805B3B76);
                 graphics.fill(trackX, thumbY, trackX + 3, thumbY + thumbHeight, NexusTheme.accent());
             }
 
@@ -766,13 +766,13 @@ public final class ClickGui {
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
             boolean selected = active.getAsBoolean();
-            int base = blend(0xC9141E26, 0xD91C3435, selectedProgress);
-            int hovered = blend(0xDD202D34, 0xED24433F, selectedProgress);
+            int base = blend(0xD1100D1A, 0xE01E142B, selectedProgress);
+            int hovered = blend(0xEE241832, 0xF02D1B40, selectedProgress);
             int background = blend(base, hovered, hover);
             background = blend(0x00141E26, background, reveal);
             graphics.fill(getX(), getY(), getX() + width, getY() + height, background);
             graphics.fill(getX(), getY(), getX() + 3, getY() + height,
-                    fade(blend(0xFF304149, accent, selectedProgress), reveal));
+                    fade(blend(0xFF49305F, accent, selectedProgress), reveal));
             graphics.outline(getX(), getY(), width, height,
                     fade(blend(0x70495B60, 0xAA000000 | (accent & 0x00FFFFFF), selectedProgress), reveal));
             graphics.fillGradient(getX() + 4, getY() + 1, getX() + width - 4,
@@ -782,7 +782,7 @@ public final class ClickGui {
             var font = Minecraft.getInstance().font;
             if (moduleCard) {
                 // Reserve the right edge for the CFG button and enabled-state pill.
-                String title = trim(font, label, Math.max(20, width - 130));
+                String title = trim(font, label, Math.max(20, width - 62));
                 graphics.text(font, title, getX() + 11, getY() + 7, fade(0xFFF0F7F5, reveal), true);
                 String detail = trim(font, hint, Math.max(20, width - 68));
                 graphics.text(font, detail, getX() + 11, getY() + 25, fade(0xFFB2A5C4, reveal), true);
@@ -790,13 +790,13 @@ public final class ClickGui {
                     String state = selected ? "ON" : "OFF";
                     int pillWidth = 34;
                     int pillX = getX() + width - pillWidth - 9;
-                    int pillColor = blend(0xFF2A3548, 0xFF4A216A, selectedProgress);
+                    int pillColor = blend(0xFF281C38, 0xFF632B8A, selectedProgress);
                     graphics.fill(pillX, getY() + 12, pillX + pillWidth, getY() + 31, pillColor);
                     graphics.outline(pillX, getY() + 12, pillWidth, 19,
-                            selected ? 0xFFB45CFF : 0xFF43536C);
+                            selected ? 0xFFB45CFF : 0xFF59436F);
                     graphics.text(font, state,
                             pillX + (pillWidth - font.width(state)) / 2,
-                            getY() + 18, fade(blend(0xFFAFBED3, 0xFFE0B5FF, selectedProgress), reveal), true);
+                            getY() + 18, fade(blend(0xFFBBA6D2, 0xFFE0B5FF, selectedProgress), reveal), true);
                 }
             } else {
                 int textY = getY() + (height - font.lineHeight) / 2;
@@ -811,7 +811,7 @@ public final class ClickGui {
                         String detail = trim(font, hint, hintSpace);
                         graphics.text(font, detail,
                                 getX() + width - font.width(detail) - 9,
-                                textY, fade(0xFFB3A1C7, reveal), true);
+                                textY, fade(0xFFBBA6D2, reveal), true);
                     }
                 }
             }
