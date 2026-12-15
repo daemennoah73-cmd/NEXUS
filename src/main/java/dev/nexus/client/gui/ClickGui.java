@@ -223,8 +223,10 @@ public final class ClickGui {
                 int x = contentLeft + col * (cardWidth + 9);
                 int y = contentTop + row * (CARD_HEIGHT + CARD_GAP);
                 int accent = categoryAccent(module.category());
+                int optionsWidth = cardWidth >= 210 ? 66 : 22;
+                int moduleBodyWidth = Math.max(48, cardWidth - optionsWidth - 8);
                 addRenderableWidget(new NexusButton(
-                        x, y, cardWidth, CARD_HEIGHT,
+                        x, y, moduleBodyWidth, CARD_HEIGHT,
                         module.name(), module.description(),
                         module::isEnabled, () -> {
                             module.toggle();
@@ -233,8 +235,8 @@ public final class ClickGui {
                 ));
                 if (!module.settings().isEmpty()) {
                     addRenderableWidget(new NexusButton(
-                            x + cardWidth - 110, y + 4, 62, 16,
-                            "OPTIONS", "", () -> false,
+                            x + cardWidth - optionsWidth, y + 4, optionsWidth, 22,
+                            optionsWidth > 30 ? "OPTIONS" : "⚙", "", () -> false,
                             () -> Minecraft.getInstance().setScreenAndShow(
                                     new ModuleSettingsScreen(module, this)),
                             NexusTheme.secondary(), false, false
@@ -244,7 +246,7 @@ public final class ClickGui {
 
             addRenderableWidget(new NexusButton(panelLeft + 14, footerY, sidebar - 28, 26,
                     "ADMIN TOOLS", "", () -> false,
-                    () -> Minecraft.getInstance().setScreenAndShow(new AdminToolsScreen()),
+                    () -> Minecraft.getInstance().setScreenAndShow(new AdminToolsScreen(this)),
                     NexusTheme.secondary(), false, false));
 
             addRenderableWidget(new NexusButton(contentLeft, footerY, 104, 26,
