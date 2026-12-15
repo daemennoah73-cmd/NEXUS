@@ -171,11 +171,11 @@ public final class ClickGui {
                 int applyX = contentLeft + inputWidth + searchGap;
                 addRenderableWidget(new NexusButton(applyX, searchY, applyWidth, 22,
                         "SEARCH", "", () -> false, this::applySearch,
-                        0xFF7C8CFF, false, false));
+                        NexusTheme.secondary(), false, false));
                 int resetX = applyX + applyWidth + searchGap;
                 addRenderableWidget(new NexusButton(resetX, searchY, resetWidth, 22,
                         "RESET", "", () -> false, this::clearSearch,
-                        0xFF6D819E, false, false));
+                        NexusTheme.tertiary(), false, false));
             }
 
             String needle = searchQuery.toLowerCase(Locale.ROOT);
@@ -225,7 +225,7 @@ public final class ClickGui {
                             "OPTIONS", "", () -> false,
                             () -> Minecraft.getInstance().setScreenAndShow(
                                     new ModuleSettingsScreen(module, this)),
-                            0xFF7C8CFF, false, false
+                            NexusTheme.secondary(), false, false
                     ));
                 }
             }
@@ -483,7 +483,7 @@ public final class ClickGui {
 
             addRenderableWidget(new NexusButton(left, top, panelWidth - 94, 34,
                     module.name().toUpperCase() + "  /  SETTINGS", "", () -> false, () -> {},
-                    0xFF7C8CFF, false, false));
+                    NexusTheme.secondary(), false, false));
             addRenderableWidget(new NexusButton(left + panelWidth - 86, top, 86, 34,
                     "RESET ALL", "", () -> false, () -> {
                         for (Setting setting : module.settings()) {
@@ -491,12 +491,12 @@ public final class ClickGui {
                         }
                         SettingsManager.save(NexusClient.modules());
                         rebuildWidgets();
-                    }, 0xFFFFB36B, false, false));
+                    }, NexusTheme.tertiary(), false, false));
 
             if (module.settings().isEmpty()) {
                 addRenderableWidget(new NexusButton(left, rowY, panelWidth, 36,
                         "NO SETTINGS AVAILABLE", "", () -> false, () -> {},
-                        0xFF6D819E, false, false));
+                        NexusTheme.tertiary(), false, false));
             }
 
             int settingEnd = Math.min(module.settings().size(), scrollOffset + visibleSettings);
@@ -511,16 +511,16 @@ public final class ClickGui {
                                 number.decrease();
                                 SettingsManager.save(NexusClient.modules());
                                 rebuildWidgets();
-                            }, 0xFF7C8CFF, false, false));
+                            }, NexusTheme.secondary(), false, false));
                     addRenderableWidget(new NexusButton(left + controlWidth + 8, rowY, valueWidth, 32,
                             number.name() + "  /  " + number.displayValue(), number.description(),
-                            () -> false, () -> {}, 0xFF6ED6B2, false, false));
+                            () -> false, () -> {}, NexusTheme.accent(), false, false));
                     addRenderableWidget(new NexusButton(left + controlWidth + 16 + valueWidth,
                             rowY, controlWidth, 32, "+", "", () -> false, () -> {
                                 number.increase();
                                 SettingsManager.save(NexusClient.modules());
                                 rebuildWidgets();
-                            }, 0xFF7C8CFF, false, false));
+                            }, NexusTheme.secondary(), false, false));
                 } else if (setting instanceof BooleanSetting toggle) {
                     addRenderableWidget(new NexusButton(left, rowY, panelWidth, 32,
                             toggle.name(), toggle.value() ? "ON" : "OFF",
@@ -528,23 +528,23 @@ public final class ClickGui {
                                 toggle.toggle();
                                 SettingsManager.save(NexusClient.modules());
                                 rebuildWidgets();
-                            }, 0xFF6ED6B2, false, false));
+                            }, NexusTheme.accent(), false, false));
                 } else if (setting instanceof ModeSetting mode) {
                     addRenderableWidget(new NexusButton(left, rowY, controlWidth, 32,
                             "‹", "", () -> false, () -> {
                                 mode.previous();
                                 SettingsManager.save(NexusClient.modules());
                                 rebuildWidgets();
-                            }, 0xFF7C8CFF, false, false));
+                            }, NexusTheme.secondary(), false, false));
                     addRenderableWidget(new NexusButton(left + controlWidth + 8, rowY, valueWidth, 32,
                             mode.name() + "  /  " + mode.value(), mode.description(),
-                            () -> false, () -> {}, 0xFF6ED6B2, false, false));
+                            () -> false, () -> {}, NexusTheme.accent(), false, false));
                     addRenderableWidget(new NexusButton(left + controlWidth + 16 + valueWidth,
                             rowY, controlWidth, 32, "›", "", () -> false, () -> {
                                 mode.next();
                                 SettingsManager.save(NexusClient.modules());
                                 rebuildWidgets();
-                            }, 0xFF7C8CFF, false, false));
+                            }, NexusTheme.secondary(), false, false));
                 }
             }
 
