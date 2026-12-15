@@ -106,7 +106,7 @@ public final class ClickGui {
                     : (sidebar - 28 - categoryGap) / 2;
             for (int index = 0; index < categoryCount; index++) {
                 ModuleCategory category = categories[index];
-                List<Module> categoryModules = NexusClient.modules().inCategory(category);
+                var categoryModules = NexusClient.modules().inCategory(category);
                 long enabledCount = categoryModules.stream().filter(Module::isEnabled).count();
                 String categoryStatus = enabledCount + "/" + categoryModules.size();
                 int categoryColumn = index / categoryRows;
