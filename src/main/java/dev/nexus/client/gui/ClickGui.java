@@ -445,6 +445,8 @@ public final class ClickGui {
         private float openProgress = 0.0F;
         private float ambientPhase;
         private int descriptionLineCount;
+        private int descriptionScrollOffset;
+        private List<net.minecraft.util.FormattedCharSequence> descriptionLines = List.of();
 
         private ModuleSettingsScreen(Module module, Screen parent) {
             super(Component.literal("NEXUS // " + module.name() + " SETTINGS"));
@@ -460,8 +462,11 @@ public final class ClickGui {
             int left = (width - panelWidth) / 2;
             int top = Math.max(16, (height - 300) / 2);
             int descriptionWidth = panelWidth - 32;
-            descriptionLineCount = Math.max(1, font.split(Component.literal(module.description()), descriptionWidth).size());
-            int rowY = top + 66 + Math.min(3, descriptionLineCount) * 10 + 12;
+            descriptionLines = font.split(Component.literal(module.description()), descriptionWidth);
+            descriptionLineCount = Math.max(1, descriptionLines.size());
+            descriptionScrollOffset = Math.max(0, Math.min(descriptionScrollOffset,
+                    Math.max(0, descriptionLineCount - 4)));
+            int rowY = top + 66 + 48 + 12;
             settingsListTop = rowY;
             settingsListBottom = Math.max(rowY + 1, height - 62);
             visibleSettings = Math.max(1, (settingsListBottom - settingsListTop) / 42);
@@ -544,6 +549,16 @@ public final class ClickGui {
         public boolean mouseScrolled(double mouseX, double mouseY,
                                      double horizontalAmount, double verticalAmount) {
             int left = (width - Math.min(520, Math.max(220, width - 24))) / 2;
+            int top = Math.max(16, (height - 300) / 2);
+            int descriptionTop = top + 62;
+            int descriptionBottom = descriptionTop + 48;
+            if (mouseX >= left && mouseX <= width - left
+                    && mouseY >= descriptionTop && mouseY <= descriptionBottom
+                    && descriptionLineCount > 4) {
+                descriptionScrollOffset = Math.max(0, Math.min(descriptionLineCount - 4,
+                        descriptionScrollOffset - (int) Math.signum(verticalAmount)));
+                return true;
+            }
             if (mouseX >= left && mouseX <= width - left
                     && mouseY >= settingsListTop && mouseY <= settingsListBottom
                     && module.settings().size() > visibleSettings) {
@@ -593,12 +608,18 @@ public final class ClickGui {
                     left + 29, panelTop + 19, fade(0xFFF0F7F5, eased), true);
             graphics.horizontalLine(left + 14, panelTop + 56,
                     left + panelWidth - 14, fade(0xFF2A3943, eased));
-            List<net.minecraft.util.FormattedCharSequence> descriptionLines = font.split(
-                    Component.literal(module.description()), panelWidth - 32);
             int descriptionY = panelTop + 64;
-            for (int line = 0; line < descriptionLines.size() && line < 3; line++) {
-                graphics.text(font, descriptionLines.get(line), left + 16, descriptionY + line * 10,
+            int descriptionEnd = Math.min(descriptionLines.size(), descriptionScrollOffset + 4);
+            for (int line = descriptionScrollOffset; line < descriptionEnd; line++) {
+                graphics.text(font, descriptionLines.get(line), left + 16,
+                        descriptionY + (line - descriptionScrollOffset) * 10,
                         fade(0xFF9BAEAA, eased));
+            }
+            if (descriptionLineCount > 4) {
+                String hint = "SCROLL DESCRIPTION  /  " + (descriptionScrollOffset + 1)
+                        + "-" + descriptionEnd + " OF " + descriptionLineCount;
+                graphics.text(font, hint, left + panelWidth - font.width(hint) - 16,
+                        panelTop + 52, fade(NexusTheme.accent(), eased), true);
             }
         }
 
