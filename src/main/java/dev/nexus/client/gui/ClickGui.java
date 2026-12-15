@@ -287,10 +287,10 @@ public final class ClickGui {
             graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight,
                     fade(0xF2151E26, easedOpen));
             graphics.outline(panelLeft, panelTop, panelWidth, panelHeight,
-                    fade(0xFF30434A, easedOpen));
+                    fade(0xFF46305C, easedOpen));
             graphics.fillGradient(panelLeft + 1, panelTop + 1,
                     panelLeft + panelWidth - 1, panelTop + 58,
-                    fade(0xFF1D3033, easedOpen), fade(0xFF111B22, easedOpen));
+                    fade(0xFF241A35, easedOpen), fade(0xFF100D1A, easedOpen));
             graphics.fill(panelLeft + 16, panelTop + 17, panelLeft + 20, panelTop + 43,
                     fade(NexusTheme.accent(), easedOpen));
             for (int i = 0; i < 16; i++) {
@@ -306,7 +306,7 @@ public final class ClickGui {
                     Math.min(panelLeft + panelWidth - 1, sheenX + 34), panelTop + 56,
                     fade(NexusTheme.glow(), easedOpen * 0.35F), fade(NexusTheme.glow(), easedOpen));
             graphics.text(font, "NEXUS", panelLeft + 30, panelTop + 15, fade(0xFFF4FAF8, easedOpen), true);
-            graphics.text(font, "CLIENT CONTROL  /  MODULE DECK", panelLeft + 30, panelTop + 32, fade(0xFF9BA9AD, easedOpen), true);
+            graphics.text(font, "CLIENT CONTROL  /  MODULE DECK", panelLeft + 30, panelTop + 32, fade(0xFFB2A5C4, easedOpen), true);
             long activeCount = NexusClient.modules().all().stream().filter(Module::isEnabled).count();
             String live = activeCount + " ACTIVE  ·  " + NexusClient.modules().all().size() + " TOTAL";
             graphics.text(font, live, panelLeft + panelWidth - font.width(live) - 18,
@@ -316,7 +316,7 @@ public final class ClickGui {
             graphics.fill(panelLeft + 1, panelTop + 59, panelLeft + sidebar,
                     panelTop + panelHeight - 1, 0x9C10191F);
             graphics.fill(panelLeft + sidebar, panelTop + 59,
-                    panelLeft + sidebar + 1, panelTop + panelHeight - 1, 0xFF2A3943);
+                    panelLeft + sidebar + 1, panelTop + panelHeight - 1, 0xFF352447);
             // Fine technical grid gives the dark surface depth without competing with cards.
             for (int gx = contentLeft + 18; gx < contentLeft + contentWidth; gx += 42) {
                 graphics.fill(gx, contentTop - 3, gx + 1, footerY - 13, 0x101D3437);
@@ -324,7 +324,7 @@ public final class ClickGui {
             for (int gy = contentTop + 20; gy < footerY - 12; gy += 42) {
                 graphics.fill(contentLeft, gy, contentLeft + contentWidth, gy + 1, 0x101D3437);
             }
-            graphics.text(font, "CATEGORIES", panelLeft + 16, panelTop + 48, 0xFF9BA9AD, true);
+            graphics.text(font, "CATEGORIES", panelLeft + 16, panelTop + 48, 0xFFB2A5C4, true);
             if (selectedCategoryWidth > 0) {
                 graphics.fill(selectedCategoryX - 3, selectedCategoryY + 3,
                         selectedCategoryX - 1, selectedCategoryY + selectedCategoryHeight - 3,
@@ -340,10 +340,10 @@ public final class ClickGui {
                     : visibleModuleCount + " matches across all categories";
             graphics.text(font, subheading, contentLeft, panelTop + 77, 0xFF8F9FB8, true);
             graphics.horizontalLine(contentLeft, panelTop + 84,
-                    contentLeft + contentWidth, 0xFF2A3943);
+                    contentLeft + contentWidth, 0xFF352447);
             graphics.fill(contentLeft, panelTop + 92, contentLeft + contentWidth,
                     panelTop + 118, 0xA9162229);
-            graphics.outline(contentLeft, panelTop + 92, contentWidth, 26, 0xFF3B5558);
+            graphics.outline(contentLeft, panelTop + 92, contentWidth, 26, 0xFF50386A);
             if (visibleModuleCount == 0) {
                 graphics.text(font, "NO MATCHES  /  TRY ANOTHER SEARCH",
                         contentLeft + 12, contentTop + 18, 0xFF9EACC4, true);
@@ -362,7 +362,7 @@ public final class ClickGui {
             }
 
             graphics.horizontalLine(panelLeft + 14, footerY - 8,
-                    panelLeft + panelWidth - 14, 0xFF2B3A50);
+                    panelLeft + panelWidth - 14, 0xFF3A2A50);
             String browseHint = totalRows > rowsPerPage
                     ? "SCROLL TO BROWSE  ·  " + (scrollRow + 1) + "-" +
                       Math.min(totalRows, scrollRow + rowsPerPage) + " / " + totalRows + " ROWS"
@@ -636,9 +636,9 @@ public final class ClickGui {
             graphics.fill(left, panelTop, left + panelWidth, panelBottom,
                     fade(0xF2151E26, eased));
             graphics.outline(left, panelTop, panelWidth, panelBottom - panelTop,
-                    fade(0xFF30434A, eased));
+                    fade(0xFF46305C, eased));
             graphics.fillGradient(left + 1, panelTop + 1, left + panelWidth - 1,
-                    panelTop + 55, fade(0xFF1D3033, eased), fade(0xFF111B22, eased));
+                    panelTop + 55, fade(0xFF241A35, eased), fade(0xFF100D1A, eased));
             graphics.fill(left + 15, panelTop + 14, left + 19, panelTop + 40,
                     fade(NexusTheme.accent(), eased));
             int sheenX = left + 20 + (int) ((0.5 + 0.5 * Math.sin(ambientPhase))
@@ -649,13 +649,13 @@ public final class ClickGui {
             graphics.text(font, module.name().toUpperCase() + "  /  CONFIGURATION",
                     left + 29, panelTop + 19, fade(0xFFF0F7F5, eased), true);
             graphics.horizontalLine(left + 14, panelTop + 56,
-                    left + panelWidth - 14, fade(0xFF2A3943, eased));
+                    left + panelWidth - 14, fade(0xFF352447, eased));
             int descriptionY = panelTop + 64;
             int descriptionEnd = Math.min(descriptionLines.size(), descriptionScrollOffset + 4);
             for (int line = descriptionScrollOffset; line < descriptionEnd; line++) {
                 graphics.text(font, descriptionLines.get(line), left + 16,
                         descriptionY + (line - descriptionScrollOffset) * 10,
-                        fade(0xFF9BAEAA, eased));
+                        fade(0xFFB5A4C8, eased));
             }
             if (descriptionLineCount > 4) {
                 String hint = "SCROLL DESCRIPTION  /  " + (descriptionScrollOffset + 1)
@@ -784,18 +784,18 @@ public final class ClickGui {
                 String title = trim(font, label, Math.max(20, width - 130));
                 graphics.text(font, title, getX() + 11, getY() + 7, fade(0xFFF0F7F5, reveal), true);
                 String detail = trim(font, hint, Math.max(20, width - 68));
-                graphics.text(font, detail, getX() + 11, getY() + 25, fade(0xFF9BA9AD, reveal), true);
+                graphics.text(font, detail, getX() + 11, getY() + 25, fade(0xFFB2A5C4, reveal), true);
                 if (showStatePill) {
                     String state = selected ? "ON" : "OFF";
                     int pillWidth = 34;
                     int pillX = getX() + width - pillWidth - 9;
-                    int pillColor = blend(0xFF2A3548, 0xFF164C40, selectedProgress);
+                    int pillColor = blend(0xFF2A3548, 0xFF4A216A, selectedProgress);
                     graphics.fill(pillX, getY() + 12, pillX + pillWidth, getY() + 31, pillColor);
                     graphics.outline(pillX, getY() + 12, pillWidth, 19,
-                            selected ? 0xFF43B99B : 0xFF43536C);
+                            selected ? 0xFFB45CFF : 0xFF43536C);
                     graphics.text(font, state,
                             pillX + (pillWidth - font.width(state)) / 2,
-                            getY() + 18, fade(blend(0xFFAFBED3, 0xFFB8F4E4, selectedProgress), reveal), true);
+                            getY() + 18, fade(blend(0xFFAFBED3, 0xFFE0B5FF, selectedProgress), reveal), true);
                 }
             } else {
                 int textY = getY() + (height - font.lineHeight) / 2;
@@ -810,7 +810,7 @@ public final class ClickGui {
                         String detail = trim(font, hint, hintSpace);
                         graphics.text(font, detail,
                                 getX() + width - font.width(detail) - 9,
-                                textY, fade(0xFF91A5A6, reveal), true);
+                                textY, fade(0xFFB3A1C7, reveal), true);
                     }
                 }
             }
