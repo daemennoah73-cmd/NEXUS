@@ -113,7 +113,7 @@ public final class ClickGui {
                 int categoryY = categoryTop + categoryRow * categoryStep;
                 addRenderableWidget(new NexusButton(
                         categoryX, categoryY, categoryWidth, Math.max(12, categoryStep - 2),
-                        shortName(category), String.valueOf(count),
+                        categoryLabel(category, categoryColumns > 1), String.valueOf(count),
                         () -> selected == category,
                         () -> {
                             selected = category;
@@ -307,6 +307,19 @@ public final class ClickGui {
         private static String shortName(ModuleCategory category) {
             String name = category.name();
             return name.substring(0, 1) + name.substring(1).toLowerCase();
+        }
+
+        private static String categoryLabel(ModuleCategory category, boolean compact) {
+            if (!compact) return shortName(category).toUpperCase();
+            return switch (category) {
+                case COMBAT -> "COMB";
+                case MOVEMENT -> "MOVE";
+                case PLAYER -> "PLAY";
+                case WORLD -> "WRLD";
+                case VISUAL -> "VIS";
+                case EXPLOIT -> "EXPL";
+                case MISC -> "MISC";
+            };
         }
 
         private void applySearch() {
