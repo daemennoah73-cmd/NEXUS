@@ -269,8 +269,8 @@ public final class ClickGui {
 
         private void drawPanel(GuiGraphicsExtractor graphics) {
             float easedOpen = easeOutCubic(openProgress);
-            graphics.fillGradient(0, 0, width, height,
-                    fade(0xE6091014, easedOpen), fade(0xF20D151B, easedOpen));
+            // Dim the world immediately; only the dashboard itself animates in.
+            graphics.fill(0, 0, width, height, 0xD8091014);
             graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight,
                     fade(0xF2151E26, easedOpen));
             graphics.outline(panelLeft, panelTop, panelWidth, panelHeight,
@@ -280,6 +280,14 @@ public final class ClickGui {
                     fade(0xFF1D3033, easedOpen), fade(0xFF111B22, easedOpen));
             graphics.fill(panelLeft + 16, panelTop + 17, panelLeft + 20, panelTop + 43,
                     fade(NexusTheme.accent(), easedOpen));
+            for (int i = 0; i < 16; i++) {
+                float phase = ambientPhase * (0.42F + (i % 3) * 0.12F) + i * 1.71F;
+                int px = panelLeft + 28 + Math.floorMod(i * 83, Math.max(1, panelWidth - 56));
+                int py = panelTop + 8 + Math.floorMod(i * 17, 44);
+                int drift = Math.round((float) Math.sin(phase) * 3.0F);
+                int alpha = Math.round((18 + 22 * (0.5F + 0.5F * (float) Math.sin(phase))) * easedOpen);
+                graphics.fill(px + drift, py, px + drift + 2, py + 2, (alpha << 24) | (NexusTheme.accent() & 0x00FFFFFF));
+            }
             int sheenX = panelLeft + 20 + (int) ((0.5 + 0.5 * Math.sin(ambientPhase)) * Math.max(1, panelWidth - 80));
             graphics.fillGradient(Math.max(panelLeft + 1, sheenX - 34), panelTop + 2,
                     Math.min(panelLeft + panelWidth - 1, sheenX + 34), panelTop + 56,
@@ -732,6 +740,9 @@ public final class ClickGui {
                     fade(blend(0xFF304149, accent, selectedProgress), reveal));
             graphics.outline(getX(), getY(), width, height,
                     fade(blend(0x70495B60, 0xAA000000 | (accent & 0x00FFFFFF), selectedProgress), reveal));
+            graphics.fillGradient(getX() + 4, getY() + 1, getX() + width - 4,
+                    getY() + 2, fade(accent, reveal * (0.10F + hover * 0.42F + selectedProgress * 0.24F)),
+                    fade(accent, reveal * (0.02F + hover * 0.12F)));
 
             var font = Minecraft.getInstance().font;
             if (moduleCard) {
