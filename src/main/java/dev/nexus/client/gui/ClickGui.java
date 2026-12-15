@@ -561,8 +561,9 @@ public final class ClickGui {
         @Override
         public void tick() {
             super.tick();
-            openProgress = Math.min(1.0F, openProgress + 0.14F);
+            openProgress = Math.min(1.0F, openProgress + 0.16F);
             ambientPhase += 0.045F;
+            for (var child : children()) if (child instanceof NexusButton button) button.animateFrame();
         }
 
         private void drawPanel(GuiGraphicsExtractor graphics) {
