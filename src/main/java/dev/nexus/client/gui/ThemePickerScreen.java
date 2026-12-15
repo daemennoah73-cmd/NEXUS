@@ -131,13 +131,16 @@ public final class ThemePickerScreen extends Screen {
         private final int index;
         private float hover;
         private float reveal;
+        private int ageTicks;
         private PaletteCard(int x, int y, int width, int height, int index) {
             super(x, y, width, height, Component.literal(NexusTheme.name(index)));
             this.index = index;
         }
         private void animate() {
             hover += ((isHovered() ? 1.0F : 0.0F) - hover) * 0.24F;
-            reveal += (1.0F - reveal) * 0.28F;
+            ageTicks++;
+            float target = Math.max(0.0F, Math.min(1.0F, (ageTicks - index * 1.1F) / 8.0F));
+            reveal += (target - reveal) * 0.30F;
         }
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
