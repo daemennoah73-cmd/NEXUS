@@ -28,7 +28,8 @@ public final class TargetHudModule extends Module {
             return;
         }
 
-        if (!(hit.getEntity() instanceof LivingEntity target) || target.isRemoved()) {
+        if (!(hit.getEntity() instanceof LivingEntity target)
+                || target.isRemoved() || !target.isAlive()) {
             return;
         }
 
