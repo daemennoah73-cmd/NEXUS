@@ -265,9 +265,6 @@ public final class ClickGui {
                     ? shortName(selected).toUpperCase() + "  /  MODULES"
                     : "SEARCH  /  ALL MODULES";
             graphics.text(font, heading, contentLeft, panelTop + 65, 0xFFEAF0FC, true);
-            int count = searchQuery.isEmpty()
-                    ? NexusClient.modules().inCategory(selected).size()
-                    : NexusClient.modules().all().size();
             String subheading = searchQuery.isEmpty()
                     ? visibleModuleCount + " modules in this category"
                     : visibleModuleCount + " matches across all categories";
