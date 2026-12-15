@@ -24,7 +24,7 @@ public final class BlockTargetHudModule extends Module {
         if (instance == null || !instance.isEnabled() || !HudModule.isMasterEnabled()
                 || client.player == null || client.level == null || client.gui.hud.isHidden()
                 || !(client.hitResult instanceof BlockHitResult hit)) return;
-        double distance = client.player.distanceToSqr(hit.getBlockPos().getCenter());
+        double distance = client.player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(hit.getBlockPos()));
         if (distance > instance.maxDistance.value() * instance.maxDistance.value()) return;
         String name = client.level.getBlockState(hit.getBlockPos()).getBlock().getName().getString();
         String line = name + "  " + hit.getBlockPos().getX() + " "
