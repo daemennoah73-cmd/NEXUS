@@ -16,6 +16,7 @@ public final class ShieldBreakerModule extends Module {
     private Player trackedPlayer;
     private int previousSlot = -1;
     private int axeSlot = -1;
+    private boolean manualOverride;
 
     public ShieldBreakerModule() {
         super("Shield Breaker", "Selects an axe while the living entity under your crosshair is actively blocking.", ModuleCategory.COMBAT);
@@ -41,10 +42,14 @@ public final class ShieldBreakerModule extends Module {
                 // Respect a manual hotbar change instead of fighting the player's input.
                 previousSlot = -1;
                 axeSlot = -1;
+                manualOverride = true;
+                return;
             } else {
                 return;
             }
         }
+
+        if (manualOverride) return;
 
         int selected = trackedPlayer.getInventory().getSelectedSlot();
         int bestSlot = -1;
@@ -82,6 +87,7 @@ public final class ShieldBreakerModule extends Module {
         }
         previousSlot = -1;
         axeSlot = -1;
+        manualOverride = false;
     }
 
     @Override
