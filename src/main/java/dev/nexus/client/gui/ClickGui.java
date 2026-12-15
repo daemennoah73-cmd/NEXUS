@@ -182,10 +182,7 @@ public final class ClickGui {
                 int row = local / columns;
                 int x = contentLeft + col * (cardWidth + 9);
                 int y = contentTop + row * (CARD_HEIGHT + CARD_GAP);
-                int accent = module.category() == ModuleCategory.VISUAL ? 0xFF63B8FF
-                        : module.category() == ModuleCategory.COMBAT ? 0xFFFF7777
-                        : module.category() == ModuleCategory.MOVEMENT ? 0xFF8C9EFF
-                        : 0xFF6ED6B2;
+                int accent = categoryAccent(module.category());
                 addRenderableWidget(new NexusButton(
                         x, y, cardWidth, CARD_HEIGHT,
                         module.name(), module.description(),
@@ -318,6 +315,18 @@ public final class ClickGui {
                 case VISUAL -> "VIS";
                 case EXPLOIT -> "EXPL";
                 case MISC -> "MISC";
+            };
+        }
+
+        private static int categoryAccent(ModuleCategory category) {
+            return switch (category) {
+                case COMBAT -> 0xFFFF7777;
+                case MOVEMENT -> 0xFF8C9EFF;
+                case PLAYER -> 0xFFFFC078;
+                case WORLD -> 0xFFD8B66A;
+                case VISUAL -> 0xFF63B8FF;
+                case EXPLOIT -> 0xFFC28BFF;
+                case MISC -> 0xFF6ED6B2;
             };
         }
 
