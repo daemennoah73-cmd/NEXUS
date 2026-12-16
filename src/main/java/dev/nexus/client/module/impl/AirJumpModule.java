@@ -12,10 +12,17 @@ public final class AirJumpModule extends Module {
     public AirJumpModule() {
         super("Air Jump", "Allows another jump while airborne (server support varies).", ModuleCategory.MOVEMENT);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (!isEnabled() || client.player == null || client.options == null) return;
+            if (client.player == null || client.options == null) return;
             boolean jumpDown = client.options.keyJump.isDown();
-            if (jumpDown && !jumpWasDown && !client.player.onGround()) {
-                client.player.setDeltaMovement(client.player.getDeltaMovement().x, jumpVelocity.value(), client.player.getDeltaMovement().z);
+            if (!isEnabled()) {
+                jumpWasDown = jumpDown;
+                return;
+            }
+            if (jumpDown && !jumpWasDown && !client.player.onGround()
+                    && !client.player.isInWater() && !client.player.isPassenger()
+                    && !client.player.isFallFlying()) {
+                var velocity = client.player.getDeltaMovement();
+                client.player.setDeltaMovement(velocity.x, jumpVelocity.value(), velocity.z);
             }
             jumpWasDown = jumpDown;
         });
