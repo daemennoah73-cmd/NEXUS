@@ -70,6 +70,8 @@ import dev.nexus.client.module.impl.LowDurabilityHudModule;
 import dev.nexus.client.module.impl.SessionTimerHudModule;
 import dev.nexus.client.module.impl.RealClockHudModule;
 import dev.nexus.client.module.impl.ItemCooldownHudModule;
+import dev.nexus.client.module.impl.PingHudModule;
+import dev.nexus.client.module.impl.PlayerCountHudModule;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -100,6 +102,8 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new SessionTimerHudModule());
         modules.register(new RealClockHudModule());
         modules.register(new ItemCooldownHudModule());
+        modules.register(new PingHudModule());
+        modules.register(new PlayerCountHudModule());
         modules.register(new FullbrightModule());
         modules.register(new ZoomModule());
         modules.register(new NoViewBobbingModule());
