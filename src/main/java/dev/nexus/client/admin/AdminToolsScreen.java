@@ -13,12 +13,12 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public final class AdminToolsScreen extends Screen {
-    private static final int PANEL_MAX_WIDTH = 760;
-    private static final int PANEL_MAX_HEIGHT = 560;
-    private static final int ROW_HEIGHT = 52;
-    private static final int ROW_GAP = 8;
-    private static final int HEADER_HEIGHT = 76;
-    private static final int FOOTER_HEIGHT = 76;
+    private static final int PANEL_MAX_WIDTH = 900;
+    private static final int PANEL_MAX_HEIGHT = 620;
+    private static final int ROW_HEIGHT = 58;
+    private static final int ROW_GAP = 10;
+    private static final int HEADER_HEIGHT = 84;
+    private static final int FOOTER_HEIGHT = 82;
 
     private static final String[][] COMMANDS = {
             {"CREATIVE", "gamemode creative @s", "SURVIVAL", "gamemode survival @s"},
@@ -300,7 +300,7 @@ public final class AdminToolsScreen extends Screen {
                     fade(blend(0x80384B4E, (0xCC000000 | (NexusTheme.accent() & 0x00FFFFFF)), hover), reveal));
 
             var font = Minecraft.getInstance().font;
-            graphics.text(font, label, x + 12, y + 10,
+            graphics.text(font, label, x + 14, y + 11,
                     fade(blend(0xFFE0EAE7, 0xFFFFFFFF, hover), reveal), true);
 
             if (detail != null && !detail.isEmpty()) {
@@ -309,7 +309,7 @@ public final class AdminToolsScreen extends Screen {
                 while (hint.length() > 3 && font.width(hint) > available) {
                     hint = hint.substring(0, hint.length() - 4) + "...";
                 }
-                graphics.text(font, hint, x + 12, y + 31,
+                graphics.text(font, hint, x + 14, y + 36,
                         fade(0xFF9F8CB8, reveal), false);
             }
             if (hover > 0.02F) {
