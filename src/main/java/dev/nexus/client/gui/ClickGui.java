@@ -66,9 +66,9 @@ public final class ClickGui {
     }
 
     private static final class ClickGuiScreen extends Screen {
-        private static final int SIDEBAR_WIDTH = 190;
-        private static final int CARD_HEIGHT = 48;
-        private static final int CARD_GAP = 9;
+        private static final int SIDEBAR_WIDTH = 202;
+        private static final int CARD_HEIGHT = 54;
+        private static final int CARD_GAP = 11;
         private static ModuleCategory rememberedCategory = ModuleCategory.MOVEMENT;
         private static String rememberedSearchQuery = "";
         private static String rememberedSearchDraft = "";
@@ -134,7 +134,7 @@ public final class ClickGui {
             int availableCategoryHeight = Math.max(1, categoryBottom - categoryTop);
             int categoryColumns = 1;
             int categoryRows = (categoryCount + categoryColumns - 1) / categoryColumns;
-            int categoryStep = Math.max(1, Math.min(33, availableCategoryHeight / categoryRows));
+            int categoryStep = Math.max(1, Math.min(36, availableCategoryHeight / categoryRows));
             int categoryGap = 6;
             int categoryWidth = categoryColumns == 1 ? sidebar - 28
                     : (sidebar - 28 - categoryGap) / 2;
@@ -249,7 +249,7 @@ public final class ClickGui {
                 ));
                 if (!module.settings().isEmpty()) {
                     addRenderableWidget(new NexusButton(
-                            x + cardWidth - optionsWidth, y + 4, optionsWidth, 22,
+                            x + cardWidth - optionsWidth, y + 14, optionsWidth, 26,
                             optionsWidth >= 30 ? "CFG" : "⚙", "", () -> false,
                             () -> Minecraft.getInstance().setScreenAndShow(
                                     new ModuleSettingsScreen(module, this)),
@@ -815,20 +815,20 @@ public final class ClickGui {
             if (moduleCard) {
                 // Reserve the right edge for the CFG button and enabled-state pill.
                 String title = trim(font, label, Math.max(20, width - 62));
-                graphics.text(font, title, getX() + 11, getY() + 7, fade(0xFFF0F7F5, reveal), true);
+                graphics.text(font, title, getX() + 12, getY() + 11, fade(0xFFF0F7F5, reveal), true);
                 String detail = trim(font, hint, Math.max(20, width - 68));
-                graphics.text(font, detail, getX() + 11, getY() + 25, fade(0xFFB2A5C4, reveal), true);
+                graphics.text(font, detail, getX() + 12, getY() + 34, fade(0xFFB2A5C4, reveal), true);
                 if (showStatePill) {
                     String state = selected ? "ON" : "OFF";
                     int pillWidth = 34;
                     int pillX = getX() + width - pillWidth - 9;
                     int pillColor = blend(0xFF281C38, 0xFF632B8A, selectedProgress);
-                    graphics.fill(pillX, getY() + 12, pillX + pillWidth, getY() + 31, pillColor);
-                    graphics.outline(pillX, getY() + 12, pillWidth, 19,
+                    graphics.fill(pillX, getY() + 19, pillX + pillWidth, getY() + 38, pillColor);
+                    graphics.outline(pillX, getY() + 19, pillWidth, 19,
                             selected ? 0xFFB45CFF : 0xFF59436F);
                     graphics.text(font, state,
                             pillX + (pillWidth - font.width(state)) / 2,
-                            getY() + 18, fade(blend(0xFFBBA6D2, 0xFFE0B5FF, selectedProgress), reveal), true);
+                            getY() + 25, fade(blend(0xFFBBA6D2, 0xFFE0B5FF, selectedProgress), reveal), true);
                 }
             } else {
                 int textY = getY() + (height - font.lineHeight) / 2;
