@@ -26,7 +26,7 @@ public final class DayCounterHudModule extends Module {
         if (instance == null || !instance.isEnabled() || !HudModule.isMasterEnabled()
                 || client.level == null || client.player == null || client.gui.hud.isHidden()) return;
 
-        long ticks = Math.max(0L, client.level.getDayTime());
+        long ticks = Math.max(0L, client.level.getGameTime());
         long day = ticks / 24000L + 1L;
         String line = "WORLD DAY  " + day;
         if (instance.showTotalTicks.value()) line += "  •  " + ticks + " ticks";
