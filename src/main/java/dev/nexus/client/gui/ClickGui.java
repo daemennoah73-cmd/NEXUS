@@ -42,6 +42,9 @@ public final class ClickGui {
 
     private ClickGui() {}
 
+    public static void markExternalScreenOpen() { nexusScreenOpen = true; }
+    public static void markExternalScreenClosed() { nexusScreenOpen = false; }
+
     public static void initialize() {
         // Keep the requested default shortcut deterministic even if an old keybind was saved.
         OPEN_GUI.setKey(InputConstants.Type.KEYBOARD.getOrCreate(344));
@@ -440,6 +443,7 @@ public final class ClickGui {
 
         @Override
         public void onClose() {
+            nexusScreenOpen = false;
             preserveSearchBeforeRebuild();
             rememberedCategory = selected;
             rememberedSearchQuery = searchQuery;
