@@ -14,8 +14,12 @@ public final class HighJumpModule extends Module {
     public HighJumpModule() {
         super("High Jump", "Increases the upward impulse of a ground jump.", ModuleCategory.MOVEMENT);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (!isEnabled() || client.player == null || client.options == null) return;
+            if (client.player == null || client.options == null) return;
             boolean jumpDown = client.options.keyJump.isDown();
+            if (!isEnabled()) {
+                jumpWasDown = jumpDown;
+                return;
+            }
             if (jumpDown && !jumpWasDown && client.player.onGround()
                     && !client.player.isInWater() && !client.player.isPassenger()
                     && !client.player.isFallFlying()) {
