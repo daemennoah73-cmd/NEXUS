@@ -27,7 +27,15 @@ public final class BiomeHudModule extends Module {
                 || client.level == null || client.player == null || client.gui.hud.isHidden()) return;
 
         String biome = client.level.getBiome(client.player.blockPosition()).toString();
-        graphics.text(client.font, "BIOME  " + biome.toUpperCase(java.util.Locale.ROOT),
+        int namespace = biome.lastIndexOf("minecraft:");
+        if (namespace >= 0) {
+            int end = biome.indexOf(']', namespace);
+            if (end < 0) end = biome.indexOf(' ', namespace);
+            if (end < 0) end = biome.length();
+            biome = biome.substring(namespace + "minecraft:".length(), end);
+        }
+        biome = biome.replace('_', ' ').toUpperCase(java.util.Locale.ROOT);
+        graphics.text(client.font, "BIOME  " + biome,
                 (int) instance.xOffset.value(), (int) instance.yOffset.value(), 0xFFC9E8D0, true);
     }
 }
