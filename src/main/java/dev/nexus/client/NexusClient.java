@@ -12,6 +12,7 @@ import dev.nexus.client.module.impl.LongJumpModule;
 import dev.nexus.client.module.impl.AirJumpModule;
 import dev.nexus.client.module.impl.DolphinModule;
 import dev.nexus.client.module.impl.NoFallModule;
+import dev.nexus.client.module.impl.NoWebModule;
 import dev.nexus.client.module.impl.HighJumpModule;
 import dev.nexus.client.module.impl.SprintModule;
 import dev.nexus.client.module.impl.EdgeJumpModule;
@@ -171,6 +172,7 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new AirJumpModule());
         modules.register(new DolphinModule());
         modules.register(new NoFallModule());
+        modules.register(new NoWebModule());
         modules.register(new HighJumpModule());
         SettingsManager.load(modules);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> SettingsManager.save(modules));
