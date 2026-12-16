@@ -2,6 +2,7 @@ package dev.nexus.client.module.impl;
 
 import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
+import dev.nexus.client.module.BooleanSetting;
 import dev.nexus.client.module.NumberSetting;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
@@ -27,7 +28,7 @@ public final class BlockCountHudModule extends Module {
         if (instance == null || !instance.isEnabled() || !HudModule.isMasterEnabled()
                 || client.player == null || client.gui.hud.isHidden()) return;
         int count = 0;
-        for (ItemStack stack : client.player.getInventory().items) {
+        for (ItemStack stack : client.player.getInventory().getNonEquipmentItems()) {
             if (stack.getItem() instanceof BlockItem) count += stack.getCount();
         }
         if (count == 0 && !instance.showZero.value()) return;
