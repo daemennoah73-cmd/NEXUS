@@ -2,11 +2,12 @@ package dev.nexus.client.module.impl;
 
 import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
+import dev.nexus.client.module.NumberSetting;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.world.phys.Vec3;
 
 public final class ReverseStepModule extends Module {
-    private static final double STEP_DOWN_SPEED = -0.32;
+    private final NumberSetting descentSpeed = addNumberSetting("Descent speed", "Maximum downward velocity while falling.", -0.32, -0.80, -0.10, 0.02);
 
     public ReverseStepModule() {
         super("Reverse Step", "Speeds up descent when leaving a ledge.", ModuleCategory.MOVEMENT);
@@ -18,8 +19,8 @@ public final class ReverseStepModule extends Module {
             }
 
             Vec3 velocity = client.player.getDeltaMovement();
-            if (velocity.y < 0.0 && velocity.y > STEP_DOWN_SPEED) {
-                client.player.setDeltaMovement(velocity.x, STEP_DOWN_SPEED, velocity.z);
+            if (velocity.y < 0.0 && velocity.y > descentSpeed.value()) {
+                client.player.setDeltaMovement(velocity.x, descentSpeed.value(), velocity.z);
             }
         });
     }
