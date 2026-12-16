@@ -76,6 +76,8 @@ import dev.nexus.client.module.impl.NetherCoordinatesHudModule;
 import dev.nexus.client.module.impl.EffectExpiryHudModule;
 import dev.nexus.client.module.impl.BlockCountHudModule;
 import dev.nexus.client.module.impl.ArrowCountHudModule;
+import dev.nexus.client.module.impl.FpsGraphHudModule;
+import dev.nexus.client.module.impl.MemoryHudModule;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -112,6 +114,8 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new EffectExpiryHudModule());
         modules.register(new BlockCountHudModule());
         modules.register(new ArrowCountHudModule());
+        modules.register(new FpsGraphHudModule());
+        modules.register(new MemoryHudModule());
         modules.register(new FullbrightModule());
         modules.register(new ZoomModule());
         modules.register(new NoViewBobbingModule());
