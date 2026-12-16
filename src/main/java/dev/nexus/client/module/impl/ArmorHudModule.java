@@ -14,7 +14,9 @@ import net.minecraft.world.item.ItemStack;
 public final class ArmorHudModule extends Module {
     private static ArmorHudModule instance;
     private final BooleanSetting showTotal = addBooleanSetting("Show armor total", "Display the combined armor value.", true);
+    private final NumberSetting xOffset = addNumberSetting("X offset", "Horizontal HUD position.", 8, 0, 300, 4);
     private final NumberSetting yOffset = addNumberSetting("Y offset", "Vertical HUD position.", 88, 0, 220, 4);
+    private final BooleanSetting hideEmpty = addBooleanSetting("Hide empty slots", "Only show armor pieces that are equipped.", false);
 
     public ArmorHudModule() {
         super("Armor HUD", "Displays equipped armor and remaining durability.", ModuleCategory.VISUAL);
@@ -33,7 +35,7 @@ public final class ArmorHudModule extends Module {
 
         int y = (int) instance.yOffset.value();
         if (instance.showTotal.value()) {
-            graphics.text(client.font, "Armor: " + client.player.getArmorValue(), 8, y, 0xFFE0B5FF, true);
+            graphics.text(client.font, "Armor: " + client.player.getArmorValue(), (int) instance.xOffset.value(), y, 0xFFE0B5FF, true);
             y += 12;
         }
 
@@ -43,6 +45,7 @@ public final class ArmorHudModule extends Module {
             ItemStack stack = client.player.getItemBySlot(equipmentSlots[index]);
             String line;
             if (stack.isEmpty()) {
+                if (instance.hideEmpty.value()) continue;
                 line = slots[index] + ": --";
             } else if (stack.getMaxDamage() > 0) {
                 int remaining = stack.getMaxDamage() - stack.getDamageValue();
@@ -51,7 +54,7 @@ public final class ArmorHudModule extends Module {
             } else {
                 line = slots[index] + ": Ready";
             }
-            graphics.text(client.font, line, 8, y, 0xFFD8D8D8, true);
+            graphics.text(client.font, line, (int) instance.xOffset.value(), y, 0xFFD8D8D8, true);
             y += 12;
         }
     }
