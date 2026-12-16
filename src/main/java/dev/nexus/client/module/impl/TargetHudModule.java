@@ -2,6 +2,7 @@ package dev.nexus.client.module.impl;
 
 import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
+import dev.nexus.client.module.NumberSetting;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -11,6 +12,8 @@ import net.minecraft.world.phys.EntityHitResult;
 
 public final class TargetHudModule extends Module {
     private static TargetHudModule instance;
+    private final NumberSetting xOffset = addNumberSetting("X offset", "Horizontal offset from screen center.", 18, -300, 300, 2);
+    private final NumberSetting yOffset = addNumberSetting("Y offset", "Vertical offset from screen center.", 16, -220, 220, 2);
 
     public TargetHudModule() {
         super("Target HUD", "Shows the name, health, and distance of the living entity under your crosshair.", ModuleCategory.VISUAL);
@@ -37,8 +40,8 @@ public final class TargetHudModule extends Module {
         int panelHeight = 54;
         int screenWidth = client.getWindow().getGuiScaledWidth();
         int screenHeight = client.getWindow().getGuiScaledHeight();
-        int x = Math.max(6, Math.min(screenWidth - panelWidth - 6, screenWidth / 2 + 18));
-        int y = Math.max(6, Math.min(screenHeight - panelHeight - 6, screenHeight / 2 + 16));
+        int x = Math.max(6, Math.min(screenWidth - panelWidth - 6, screenWidth / 2 + (int) instance.xOffset.value()));
+        int y = Math.max(6, Math.min(screenHeight - panelHeight - 6, screenHeight / 2 + (int) instance.yOffset.value()));
 
         float health = Math.max(0.0F, target.getHealth());
         float maxHealth = Math.max(1.0F, target.getMaxHealth());
