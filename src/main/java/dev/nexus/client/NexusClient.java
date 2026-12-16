@@ -29,7 +29,6 @@ import dev.nexus.client.module.impl.StepModule;
 import dev.nexus.client.module.impl.ElytraBoostModule;
 import dev.nexus.client.module.impl.WaterWalkModule;
 import dev.nexus.client.module.impl.SpiderModule;
-import dev.nexus.client.module.impl.WallClimbModule;
 import dev.nexus.client.module.impl.AntiKnockbackModule;
 import dev.nexus.client.module.impl.ShieldBreakerModule;
 import dev.nexus.client.module.impl.BoatFlyModule;
@@ -136,7 +135,6 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new InfoHudModule("Absorption HUD", "Shows your current absorption hearts value.", "absorption", c -> InfoHudModule.decimal(c.player.getAbsorptionAmount())));
         modules.register(new InfoHudModule("Air Supply HUD", "Shows remaining underwater air supply.", "air_supply", c -> c.player.getAirSupply() + " / " + c.player.getMaxAirSupply()));
         modules.register(new InfoHudModule("Selected Slot HUD", "Shows the selected hotbar slot number.", "selected_slot", c -> Integer.toString(c.player.getInventory().getSelectedSlot() + 1)));
-        modules.register(new InfoHudModule("Offhand Item HUD", "Shows the name of the item in your offhand.", "offhand_item", c -> c.player.getOffhandItem().isEmpty() ? "Empty" : c.player.getOffhandItem().getHoverName().getString()));
         modules.register(new InfoHudModule("Held Stack HUD", "Shows the stack size of your main-hand item.", "held_stack", c -> Integer.toString(c.player.getMainHandItem().getCount())));
         modules.register(new InfoHudModule("Fall Distance HUD", "Shows your current fall distance.", "fall_distance", c -> InfoHudModule.decimal(c.player.fallDistance)));
         modules.register(new InfoHudModule("Ground State HUD", "Shows whether you are currently grounded.", "ground_state", c -> c.player.onGround() ? "Grounded" : "Airborne"));
@@ -177,7 +175,6 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new ElytraBoostModule());
         modules.register(new WaterWalkModule());
         modules.register(new SpiderModule());
-        modules.register(new WallClimbModule());
         modules.register(new AntiKnockbackModule());
         modules.register(new ShieldBreakerModule());
         modules.register(new BoatFlyModule());
@@ -191,8 +188,6 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new NoFallModule());
         modules.register(new NoWebModule());
         modules.register(new HighJumpModule());
-        modules.register(new InfoHudModule("Health HUD Raw", "Shows your exact current health value.", "health_raw", c -> InfoHudModule.decimal(c.player.getHealth())));
-        modules.register(new InfoHudModule("Hunger HUD Raw", "Shows your current hunger points.", "hunger_raw", c -> Integer.toString(c.player.getFoodData().getFoodLevel())));
         modules.register(new InfoHudModule("Region X HUD", "Shows the X coordinate of your current region.", "region_x", c -> Integer.toString(Math.floorDiv(c.player.getBlockX(), 512))));
         modules.register(new InfoHudModule("Region Z HUD", "Shows the Z coordinate of your current region.", "region_z", c -> Integer.toString(Math.floorDiv(c.player.getBlockZ(), 512))));
         modules.register(new InfoHudModule("Water State HUD", "Shows whether you are currently in water.", "water_state", c -> c.player.isInWater() ? "In water" : "Dry"));
@@ -206,10 +201,7 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new InfoHudModule("Sleeping State HUD", "Shows whether your player is sleeping.", "sleeping_state", c -> c.player.isSleeping() ? "Sleeping" : "Awake"));
         modules.register(new InfoHudModule("Creative State HUD", "Shows whether creative mode is active.", "creative_state", c -> c.player.isCreative() ? "Creative" : "Not creative"));
         modules.register(new InfoHudModule("Spectator State HUD", "Shows whether spectator mode is active.", "spectator_state", c -> c.player.isSpectator() ? "Spectator" : "Not spectator"));
-        modules.register(new InfoHudModule("Experience Level HUD", "Shows your current experience level.", "experience_level", c -> Integer.toString(c.player.experienceLevel)));
-        modules.register(new InfoHudModule("Experience Total HUD", "Shows your accumulated experience points.", "experience_total", c -> Integer.toString(c.player.totalExperience)));
         modules.register(new InfoHudModule("Player Pose HUD", "Shows your current player pose.", "player_pose", c -> c.player.getPose().toString().toLowerCase(java.util.Locale.ROOT)));
-        modules.register(new InfoHudModule("Absorption Hearts HUD", "Shows absorption hearts telemetry.", "absorption_hearts", c -> InfoHudModule.decimal(c.player.getAbsorptionAmount() / 2.0F)));
         SettingsManager.load(modules);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> SettingsManager.save(modules));
         AdminTools.initialize();
