@@ -250,7 +250,7 @@ public final class ClickGui {
                 if (!module.settings().isEmpty()) {
                     addRenderableWidget(new NexusButton(
                             x + cardWidth - optionsWidth, y + 4, optionsWidth, 22,
-                            optionsWidth > 30 ? "CFG" : "⚙", "", () -> false,
+                            optionsWidth >= 30 ? "CFG" : "⚙", "", () -> false,
                             () -> Minecraft.getInstance().setScreenAndShow(
                                     new ModuleSettingsScreen(module, this)),
                             NexusTheme.secondary(), false, false
@@ -302,10 +302,15 @@ public final class ClickGui {
             float easedOpen = easeOutCubic(openProgress);
             // Dim the world immediately; only the dashboard itself animates in.
             graphics.fill(0, 0, width, height, 0xD8091014);
+            graphics.fill(panelLeft - 3, panelTop - 3, panelLeft + panelWidth + 3,
+                    panelTop + panelHeight + 3, fade(0x303F1B5B, easedOpen));
             graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight,
                     fade(0xF2151E26, easedOpen));
             graphics.outline(panelLeft, panelTop, panelWidth, panelHeight,
-                    fade(0xFF46305C, easedOpen));
+                    fade(0xFF624080, easedOpen));
+            graphics.fillGradient(panelLeft + 1, panelTop + 1, panelLeft + panelWidth - 1,
+                    panelTop + 3, fade(NexusTheme.accent(), easedOpen),
+                    fade(NexusTheme.secondary(), easedOpen));
             graphics.fillGradient(panelLeft + 1, panelTop + 1,
                     panelLeft + panelWidth - 1, panelTop + 58,
                     fade(0xFF241A35, easedOpen), fade(0xFF100D1A, easedOpen));
@@ -327,8 +332,15 @@ public final class ClickGui {
             graphics.text(font, "CLIENT CONTROL  /  MODULE DECK", panelLeft + 30, panelTop + 32, fade(0xFFC7B4DF, easedOpen), true);
             long activeCount = NexusClient.modules().all().stream().filter(Module::isEnabled).count();
             String live = activeCount + " ACTIVE  ·  " + NexusClient.modules().all().size() + " TOTAL";
-            graphics.text(font, live, panelLeft + panelWidth - font.width(live) - 18,
-                    panelTop + 24, fade(NexusTheme.accent(), easedOpen), true);
+            int liveX = panelLeft + panelWidth - font.width(live) - 30;
+            graphics.fill(liveX - 9, panelTop + 15,
+                    panelLeft + panelWidth - 12, panelTop + 37, fade(0xA51A1326, easedOpen));
+            graphics.outline(liveX - 9, panelTop + 15,
+                    panelLeft + panelWidth - liveX - 3, 22, fade(0xFF50356A, easedOpen));
+            graphics.fill(liveX - 3, panelTop + 23, liveX + 2, panelTop + 28,
+                    fade(NexusTheme.accent(), easedOpen));
+            graphics.text(font, live, liveX + 7, panelTop + 22,
+                    fade(NexusTheme.accent(), easedOpen), true);
 
             int sidebar = contentLeft - panelLeft - 24;
             graphics.fill(panelLeft + 1, panelTop + 59, panelLeft + sidebar,
@@ -785,9 +797,14 @@ public final class ClickGui {
             int hovered = blend(0xEE241832, 0xF02D1B40, selectedProgress);
             int background = blend(base, hovered, hover);
             background = blend(0x00141E26, background, reveal);
-            graphics.fill(getX(), getY(), getX() + width, getY() + height, background);
+            graphics.fillGradient(getX(), getY(), getX() + width, getY() + height,
+                    fade(blend(background, 0xFF21152E, selectedProgress * 0.22F), reveal),
+                    fade(blend(background, 0xFF101722, selectedProgress * 0.18F), reveal));
             graphics.fill(getX(), getY(), getX() + 3, getY() + height,
                     fade(blend(0xFF49305F, accent, selectedProgress), reveal));
+            graphics.fillGradient(getX() + 4, getY() + 1, getX() + width - 2,
+                    getY() + 2, fade(accent, reveal * (0.12F + hover * 0.5F)),
+                    fade(accent, reveal * 0.025F));
             graphics.outline(getX(), getY(), width, height,
                     fade(blend(0x70495B60, 0xAA000000 | (accent & 0x00FFFFFF), selectedProgress), reveal));
             graphics.fillGradient(getX() + 4, getY() + 1, getX() + width - 4,
