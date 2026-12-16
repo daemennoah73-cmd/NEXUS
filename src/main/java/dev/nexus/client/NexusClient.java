@@ -64,6 +64,9 @@ import dev.nexus.client.module.impl.FoodHudModule;
 import dev.nexus.client.module.impl.BlockTargetHudModule;
 import dev.nexus.client.module.impl.ArmorWarningHudModule;
 import dev.nexus.client.module.impl.ExperienceHudModule;
+import dev.nexus.client.module.impl.ReachHudModule;
+import dev.nexus.client.module.impl.DayCounterHudModule;
+import dev.nexus.client.module.impl.LowDurabilityHudModule;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -88,6 +91,9 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new BlockTargetHudModule());
         modules.register(new ArmorWarningHudModule());
         modules.register(new ExperienceHudModule());
+        modules.register(new ReachHudModule());
+        modules.register(new DayCounterHudModule());
+        modules.register(new LowDurabilityHudModule());
         modules.register(new FullbrightModule());
         modules.register(new ZoomModule());
         modules.register(new NoViewBobbingModule());
@@ -142,7 +148,7 @@ public final class NexusClient implements ClientModInitializer {
         ClickGui.initialize();
 
         LOGGER.info("NEXUS {} initialized ({} modules registered).",
-                "0.5.6", modules.all().size());
+                "0.5.7", modules.all().size());
     }
 
     public static ModuleRegistry modules() {
