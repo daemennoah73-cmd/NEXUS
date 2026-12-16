@@ -92,11 +92,11 @@ public final class AdminToolsScreen extends Screen {
         addRenderableWidget(new AdminActionButton(
                 innerLeft + fieldWidth + 10, inputY, runWidth, 28,
                 "USE COMMAND", "Run the selected command", () -> runCommand(commandField.getValue()),
-                NexusTheme.accent(), 20, () -> false, this);
+                NexusTheme.accent(), 20, () -> false, this));
         addRenderableWidget(new AdminActionButton(
                 innerLeft + innerWidth - 104, footerTop + 43, 104, 24,
                 "BACK TO NEXUS", "Return to the module dashboard", this::closeScreen,
-                0xFFFF8B8B, 21, () -> false, this);
+                0xFFFF8B8B, 21, () -> false, this));
     }
 
     private void addAction(int x, int y, int width, String label, String command,
