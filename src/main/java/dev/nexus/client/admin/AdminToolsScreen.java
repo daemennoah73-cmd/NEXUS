@@ -15,8 +15,8 @@ import net.minecraft.network.chat.Component;
 public final class AdminToolsScreen extends Screen {
     private static final int PANEL_MAX_WIDTH = 760;
     private static final int PANEL_MAX_HEIGHT = 560;
-    private static final int ROW_HEIGHT = 43;
-    private static final int ROW_GAP = 9;
+    private static final int ROW_HEIGHT = 52;
+    private static final int ROW_GAP = 8;
     private static final int HEADER_HEIGHT = 76;
     private static final int FOOTER_HEIGHT = 76;
 
@@ -299,21 +299,18 @@ public final class AdminToolsScreen extends Screen {
             graphics.outline(x, y, width, height,
                     fade(blend(0x80384B4E, (0xCC000000 | (NexusTheme.accent() & 0x00FFFFFF)), hover), reveal));
 
-            int textY = y + (height - Minecraft.getInstance().font.lineHeight) / 2;
             var font = Minecraft.getInstance().font;
-            graphics.text(font, label, x + 12, textY,
+            graphics.text(font, label, x + 12, y + 10,
                     fade(blend(0xFFE0EAE7, 0xFFFFFFFF, hover), reveal), true);
 
-            if (width > 190 && detail != null && !detail.isEmpty()) {
-                String hint = detail.length() > 29 ? detail.substring(0, 26) + "..." : detail;
-                int available = width - font.width(label) - 38;
+            if (detail != null && !detail.isEmpty()) {
+                String hint = detail;
+                int available = width - 24;
                 while (hint.length() > 3 && font.width(hint) > available) {
                     hint = hint.substring(0, hint.length() - 4) + "...";
                 }
-                if (available > 18 && font.width(hint) <= available) {
-                    graphics.text(font, hint, x + width - font.width(hint) - 11,
-                            textY, fade(0xFF9F8CB8, reveal), false);
-                }
+                graphics.text(font, hint, x + 12, y + 31,
+                        fade(0xFF9F8CB8, reveal), false);
             }
             if (hover > 0.02F) {
                 int barHeight = Math.round((height - 12) * hover);
