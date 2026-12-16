@@ -11,7 +11,8 @@ import net.minecraft.resources.Identifier;
 
 public final class FpsCounterModule extends Module {
     private static FpsCounterModule instance;
-    private final NumberSetting verticalOffset = addNumberSetting("Vertical offset", "Move the FPS readout down from the top edge.", 34, 0, 180, 2);
+    private final NumberSetting horizontalOffset = addNumberSetting("X offset", "Horizontal HUD position.", 8, 0, 300, 2);
+    private final NumberSetting verticalOffset = addNumberSetting("Y offset", "Vertical HUD position.", 34, 0, 220, 2);
     private final BooleanSetting showLabel = addBooleanSetting("Show FPS label", "Display the FPS prefix beside the number.", true);
 
     public FpsCounterModule() {
@@ -28,6 +29,6 @@ public final class FpsCounterModule extends Module {
         if (instance == null || !instance.isEnabled() || client.player == null || client.gui.hud.isHidden()) {
             return;
         }
-        graphics.text(client.font, (instance.showLabel.value() ? "FPS: " : "") + client.getFps(), 8, (int) instance.verticalOffset.value(), 0xFFB45CFF, true);
+        graphics.text(client.font, (instance.showLabel.value() ? "FPS: " : "") + client.getFps(), (int) instance.horizontalOffset.value(), (int) instance.verticalOffset.value(), 0xFFB45CFF, true);
     }
 }
