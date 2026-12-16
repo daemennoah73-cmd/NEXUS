@@ -66,7 +66,7 @@ public final class ClickGui {
     }
 
     private static final class ClickGuiScreen extends Screen {
-        private static final int SIDEBAR_WIDTH = 154;
+        private static final int SIDEBAR_WIDTH = 178;
         private static final int CARD_HEIGHT = 40;
         private static final int CARD_GAP = 6;
         private static ModuleCategory rememberedCategory = ModuleCategory.MOVEMENT;
@@ -132,7 +132,7 @@ public final class ClickGui {
                     .toArray(ModuleCategory[]::new);
             int categoryCount = categories.length;
             int availableCategoryHeight = Math.max(1, categoryBottom - categoryTop);
-            int categoryColumns = availableCategoryHeight < categoryCount * 30 ? 2 : 1;
+            int categoryColumns = 1;
             int categoryRows = (categoryCount + categoryColumns - 1) / categoryColumns;
             int categoryStep = Math.max(1, Math.min(33, availableCategoryHeight / categoryRows));
             int categoryGap = 6;
@@ -534,9 +534,6 @@ public final class ClickGui {
             scrollOffset = Math.max(0, Math.min(scrollOffset,
                     Math.max(0, module.settings().size() - visibleSettings)));
 
-            addRenderableWidget(new NexusButton(left, top, panelWidth - 94, 34,
-                    module.name().toUpperCase() + "  /  SETTINGS", "", () -> false, () -> {},
-                    NexusTheme.secondary(), false, false));
             addRenderableWidget(new NexusButton(left + panelWidth - 86, top, 86, 34,
                     "RESET ALL", "", () -> false, () -> {
                         for (Setting setting : module.settings()) {
