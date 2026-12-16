@@ -2,6 +2,7 @@ package dev.nexus.client.module.impl;
 
 import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
+import dev.nexus.client.module.BooleanSetting;
 import dev.nexus.client.module.NumberSetting;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -24,7 +25,7 @@ public final class SessionTimerHudModule extends Module {
                 if (instance != null && instance.resetOnDisconnect.value()) sessionTicks = 0L;
                 return;
             }
-            if (isEnabled()) sessionTicks++;
+            sessionTicks++;
         });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("nexus", "session_timer_hud"), SessionTimerHudModule::render);
     }
