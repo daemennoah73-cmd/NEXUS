@@ -38,6 +38,8 @@ public final class AdminToolsScreen extends Screen {
     private int feedbackTicks;
     private EditBox commandField;
     private String commandDraft = "time set day";
+    private String selectedCommand = "time set day";
+    private String selectedLabel = "SET DAY";
     private String feedback = "READY  /  COMMANDS ARE SENT TO THE CURRENT SERVER";
     private int feedbackColor = 0xFFB3A1C7;
 
@@ -89,7 +91,7 @@ public final class AdminToolsScreen extends Screen {
         addRenderableWidget(commandField);
         addRenderableWidget(new AdminActionButton(
                 innerLeft + fieldWidth + 10, inputY, runWidth, 28,
-                "RUN COMMAND", "Send command", () -> runCommand(commandField.getValue()),
+                "USE COMMAND", "Run the selected command", () -> runCommand(commandField.getValue()),
                 NexusTheme.accent(), 20, this));
         addRenderableWidget(new AdminActionButton(
                 innerLeft + innerWidth - 104, footerTop + 43, 104, 24,
@@ -100,7 +102,16 @@ public final class AdminToolsScreen extends Screen {
     private void addAction(int x, int y, int width, String label, String command,
                            int accent, int order) {
         addRenderableWidget(new AdminActionButton(x, y, width, ROW_HEIGHT,
-                label, command, () -> runCommand(command), accent, order, this));
+                label, command, () -> selectCommand(label, command), accent, order,
+                () -> command.equals(selectedCommand), this));
+    }
+
+    private void selectCommand(String label, String command) {
+        selectedLabel = label;
+        selectedCommand = command;
+        commandDraft = command;
+        if (commandField != null) commandField.setValue(command);
+        setFeedback("SELECTED  /  " + label + "  —  PRESS USE COMMAND", NexusTheme.accent());
     }
 
     private void closeScreen() {
@@ -215,6 +226,8 @@ public final class AdminToolsScreen extends Screen {
         graphics.fill(left + 22, footerTop, right - 22, footerTop + 1, fade(NexusTheme.secondary(), open));
         graphics.text(font, feedback, left + 22, bottom - 19,
                 fade(feedbackColor, open * (feedbackTicks < 8 ? 0.78F + feedbackTicks * 0.027F : 1.0F)), false);
+        graphics.text(font, "SELECTED  /  " + selectedLabel, left + 22, footerTop + 17,
+                fade(NexusTheme.accent(), open), true);
         graphics.text(font, "BACK TO NEXUS", right - font.width("BACK TO NEXUS") - 22,
                 bottom - 19, fade(0xFF7C918D, open), false);
 
@@ -264,18 +277,20 @@ public final class AdminToolsScreen extends Screen {
         private final String label, detail;
         private final Runnable action;
         private final int accent, order;
+        private final java.util.function.BooleanSupplier selected;
         private final AdminToolsScreen owner;
         private float hover, reveal;
 
         private AdminActionButton(int x, int y, int width, int height, String label,
                                   String detail, Runnable action, int accent, int order,
-                                  AdminToolsScreen owner) {
+                                  java.util.function.BooleanSupplier selected, AdminToolsScreen owner) {
             super(x, y, width, height, Component.literal(label));
             this.label = label;
             this.detail = detail;
             this.action = action;
             this.accent = accent;
             this.order = order;
+            this.selected = selected;
             this.owner = owner;
         }
 
@@ -296,8 +311,17 @@ public final class AdminToolsScreen extends Screen {
             graphics.fill(x, y, x + width, y + height, fade(background, reveal));
             graphics.fill(x, y, x + 3, y + height,
                     fade(blend(0xFF3A2A50, accent, hover), reveal));
+            boolean isSelected = selected.getAsBoolean();
+            float selectedGlow = isSelected ? 1.0F : 0.0F;
             graphics.outline(x, y, width, height,
-                    fade(blend(0x80384B4E, (0xCC000000 | (NexusTheme.accent() & 0x00FFFFFF)), hover), reveal));
+                    fade(blend(0x80384B4E, (0xFF000000 | (NexusTheme.accent() & 0x00FFFFFF)),
+                            Math.max(hover, selectedGlow * 0.9F)), reveal);
+            if (isSelected) {
+                graphics.fill(x + 4, y + height - 3, x + width - 4, y + height - 2,
+                        fade(NexusTheme.accent(), reveal * 0.9F));
+                graphics.text(font, "SELECTED", x + width - font.width("SELECTED") - 12,
+                        y + 11, fade(NexusTheme.accent(), reveal), true);
+            }
 
             var font = Minecraft.getInstance().font;
             graphics.text(font, label, x + 14, y + 11,
