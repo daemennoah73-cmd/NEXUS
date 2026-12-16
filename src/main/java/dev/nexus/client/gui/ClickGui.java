@@ -66,9 +66,9 @@ public final class ClickGui {
     }
 
     private static final class ClickGuiScreen extends Screen {
-        private static final int SIDEBAR_WIDTH = 178;
-        private static final int CARD_HEIGHT = 40;
-        private static final int CARD_GAP = 6;
+        private static final int SIDEBAR_WIDTH = 190;
+        private static final int CARD_HEIGHT = 48;
+        private static final int CARD_GAP = 9;
         private static ModuleCategory rememberedCategory = ModuleCategory.MOVEMENT;
         private static String rememberedSearchQuery = "";
         private static String rememberedSearchDraft = "";
@@ -109,8 +109,8 @@ public final class ClickGui {
         protected void init() {
             clearWidgets();
             // Keep the entire panel inside the actual window, even at small GUI scales.
-            panelWidth = Math.min(920, Math.max(220, this.width - 24));
-            panelHeight = Math.min(640, Math.max(200, this.height - 24));
+            panelWidth = Math.min(1040, Math.max(260, this.width - 32));
+            panelHeight = Math.min(700, Math.max(260, this.height - 32));
             panelLeft = (this.width - panelWidth) / 2;
             panelTop = (this.height - panelHeight) / 2;
 
@@ -237,7 +237,7 @@ public final class ClickGui {
                 int x = contentLeft + col * (cardWidth + 9);
                 int y = contentTop + row * (CARD_HEIGHT + CARD_GAP);
                 int accent = categoryAccent(module.category());
-                int optionsWidth = cardWidth >= 210 ? 66 : 22;
+                int optionsWidth = cardWidth >= 150 ? 30 : 22;
                 int moduleBodyWidth = Math.max(48, cardWidth - optionsWidth - 8);
                 addRenderableWidget(new NexusButton(
                         x, y, moduleBodyWidth, CARD_HEIGHT,
@@ -250,7 +250,7 @@ public final class ClickGui {
                 if (!module.settings().isEmpty()) {
                     addRenderableWidget(new NexusButton(
                             x + cardWidth - optionsWidth, y + 4, optionsWidth, 22,
-                            optionsWidth > 30 ? "OPTIONS" : "⚙", "", () -> false,
+                            optionsWidth > 30 ? "CFG" : "⚙", "", () -> false,
                             () -> Minecraft.getInstance().setScreenAndShow(
                                     new ModuleSettingsScreen(module, this)),
                             NexusTheme.secondary(), false, false
@@ -519,9 +519,9 @@ public final class ClickGui {
         protected void init() {
             clearWidgets();
             addRenderableWidget(new SettingsPanelBackground(this));
-            int panelWidth = Math.min(520, Math.max(220, width - 24));
+            int panelWidth = Math.min(600, Math.max(260, width - 32));
             int left = (width - panelWidth) / 2;
-            int top = Math.max(16, (height - 300) / 2);
+            int top = Math.max(16, (height - 340) / 2);
             int descriptionWidth = panelWidth - 32;
             descriptionLines = font.split(Component.literal(module.description()), descriptionWidth);
             descriptionLineCount = Math.max(1, descriptionLines.size());
@@ -530,7 +530,7 @@ public final class ClickGui {
             int rowY = top + 66 + 48 + 12;
             settingsListTop = rowY;
             settingsListBottom = Math.max(rowY + 1, height - 62);
-            visibleSettings = Math.max(1, (settingsListBottom - settingsListTop) / 42);
+            visibleSettings = Math.max(1, (settingsListBottom - settingsListTop) / 50);
             scrollOffset = Math.max(0, Math.min(scrollOffset,
                     Math.max(0, module.settings().size() - visibleSettings)));
 
@@ -552,27 +552,27 @@ public final class ClickGui {
             int settingEnd = Math.min(module.settings().size(), scrollOffset + visibleSettings);
             for (int settingIndex = scrollOffset; settingIndex < settingEnd; settingIndex++) {
                 Setting setting = module.settings().get(settingIndex);
-                rowY = settingsListTop + (settingIndex - scrollOffset) * 42;
+                rowY = settingsListTop + (settingIndex - scrollOffset) * 50;
                 int controlWidth = 42;
                 int valueWidth = Math.max(72, panelWidth - controlWidth * 2 - 24);
                 if (setting instanceof NumberSetting number) {
-                    addRenderableWidget(new NexusButton(left, rowY, controlWidth, 32,
+                    addRenderableWidget(new NexusButton(left, rowY, controlWidth, 36,
                             "−", "", () -> false, () -> {
                                 number.decrease();
                                 SettingsManager.save(NexusClient.modules());
                                 rebuildWidgets();
                             }, NexusTheme.secondary(), false, false));
-                    addRenderableWidget(new NexusButton(left + controlWidth + 8, rowY, valueWidth, 32,
+                    addRenderableWidget(new NexusButton(left + controlWidth + 8, rowY, valueWidth, 36,
                             number.name() + "  /  " + number.displayValue(), number.description(),
                             () -> false, () -> {}, NexusTheme.accent(), false, false));
                     addRenderableWidget(new NexusButton(left + controlWidth + 16 + valueWidth,
-                            rowY, controlWidth, 32, "+", "", () -> false, () -> {
+                            rowY, controlWidth, 36, "+", "", () -> false, () -> {
                                 number.increase();
                                 SettingsManager.save(NexusClient.modules());
                                 rebuildWidgets();
                             }, NexusTheme.secondary(), false, false));
                 } else if (setting instanceof BooleanSetting toggle) {
-                    addRenderableWidget(new NexusButton(left, rowY, panelWidth, 32,
+                    addRenderableWidget(new NexusButton(left, rowY, panelWidth, 36,
                             toggle.name(), toggle.value() ? "ON" : "OFF",
                             toggle::value, () -> {
                                 toggle.toggle();
@@ -580,17 +580,17 @@ public final class ClickGui {
                                 rebuildWidgets();
                             }, NexusTheme.accent(), false, false));
                 } else if (setting instanceof ModeSetting mode) {
-                    addRenderableWidget(new NexusButton(left, rowY, controlWidth, 32,
+                    addRenderableWidget(new NexusButton(left, rowY, controlWidth, 36,
                             "‹", "", () -> false, () -> {
                                 mode.previous();
                                 SettingsManager.save(NexusClient.modules());
                                 rebuildWidgets();
                             }, NexusTheme.secondary(), false, false));
-                    addRenderableWidget(new NexusButton(left + controlWidth + 8, rowY, valueWidth, 32,
+                    addRenderableWidget(new NexusButton(left + controlWidth + 8, rowY, valueWidth, 36,
                             mode.name() + "  /  " + mode.value(), mode.description(),
                             () -> false, () -> {}, NexusTheme.accent(), false, false));
                     addRenderableWidget(new NexusButton(left + controlWidth + 16 + valueWidth,
-                            rowY, controlWidth, 32, "›", "", () -> false, () -> {
+                            rowY, controlWidth, 36, "›", "", () -> false, () -> {
                                 mode.next();
                                 SettingsManager.save(NexusClient.modules());
                                 rebuildWidgets();
@@ -606,8 +606,8 @@ public final class ClickGui {
         @Override
         public boolean mouseScrolled(double mouseX, double mouseY,
                                      double horizontalAmount, double verticalAmount) {
-            int left = (width - Math.min(520, Math.max(220, width - 24))) / 2;
-            int top = Math.max(16, (height - 300) / 2);
+            int left = (width - Math.min(600, Math.max(260, width - 32))) / 2;
+            int top = Math.max(16, (height - 340) / 2);
             int descriptionTop = top + 62;
             int descriptionBottom = descriptionTop + 48;
             if (mouseX >= left && mouseX <= width - left
@@ -642,9 +642,9 @@ public final class ClickGui {
 
         private void drawPanel(GuiGraphicsExtractor graphics) {
             float eased = 1.0F - (float) Math.pow(1.0F - openProgress, 3.0);
-            int panelWidth = Math.min(520, Math.max(220, width - 24));
+            int panelWidth = Math.min(600, Math.max(260, width - 32));
             int left = (width - panelWidth) / 2;
-            int top = Math.max(16, (height - 300) / 2);
+            int top = Math.max(16, (height - 340) / 2);
             int panelTop = Math.max(8, top - 14);
             int panelBottom = Math.max(panelTop + 120, height - 18);
             graphics.fillGradient(0, 0, width, height,
