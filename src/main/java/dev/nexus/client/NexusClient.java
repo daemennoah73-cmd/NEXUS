@@ -80,6 +80,8 @@ import dev.nexus.client.module.impl.FpsGraphHudModule;
 import dev.nexus.client.module.impl.MemoryHudModule;
 import dev.nexus.client.module.impl.PearlCountHudModule;
 import dev.nexus.client.module.impl.GoldenAppleCountHudModule;
+import dev.nexus.client.module.impl.InventoryStatusHudModule;
+import dev.nexus.client.module.impl.ShieldCooldownHudModule;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -120,6 +122,8 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new MemoryHudModule());
         modules.register(new PearlCountHudModule());
         modules.register(new GoldenAppleCountHudModule());
+        modules.register(new InventoryStatusHudModule());
+        modules.register(new ShieldCooldownHudModule());
         modules.register(new FullbrightModule());
         modules.register(new ZoomModule());
         modules.register(new NoViewBobbingModule());
