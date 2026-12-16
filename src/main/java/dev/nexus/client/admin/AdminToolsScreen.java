@@ -92,11 +92,11 @@ public final class AdminToolsScreen extends Screen {
         addRenderableWidget(new AdminActionButton(
                 innerLeft + fieldWidth + 10, inputY, runWidth, 28,
                 "USE COMMAND", "Run the selected command", () -> runCommand(commandField.getValue()),
-                NexusTheme.accent(), 20, this));
+                NexusTheme.accent(), 20, () -> false, this);
         addRenderableWidget(new AdminActionButton(
                 innerLeft + innerWidth - 104, footerTop + 43, 104, 24,
                 "BACK TO NEXUS", "Return to the module dashboard", this::closeScreen,
-                0xFFFF8B8B, 21, this));
+                0xFFFF8B8B, 21, () -> false, this);
     }
 
     private void addAction(int x, int y, int width, String label, String command,
@@ -311,6 +311,7 @@ public final class AdminToolsScreen extends Screen {
             graphics.fill(x, y, x + width, y + height, fade(background, reveal));
             graphics.fill(x, y, x + 3, y + height,
                     fade(blend(0xFF3A2A50, accent, hover), reveal));
+            var font = Minecraft.getInstance().font;
             boolean isSelected = selected.getAsBoolean();
             float selectedGlow = isSelected ? 1.0F : 0.0F;
             graphics.outline(x, y, width, height,
@@ -323,7 +324,6 @@ public final class AdminToolsScreen extends Screen {
                         y + 11, fade(NexusTheme.accent(), reveal), true);
             }
 
-            var font = Minecraft.getInstance().font;
             graphics.text(font, label, x + 14, y + 11,
                     fade(blend(0xFFE0EAE7, 0xFFFFFFFF, hover), reveal), true);
 
