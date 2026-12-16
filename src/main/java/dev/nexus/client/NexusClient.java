@@ -73,6 +73,7 @@ import dev.nexus.client.module.impl.ItemCooldownHudModule;
 import dev.nexus.client.module.impl.PingHudModule;
 import dev.nexus.client.module.impl.PlayerCountHudModule;
 import dev.nexus.client.module.impl.NetherCoordinatesHudModule;
+import dev.nexus.client.module.impl.EffectExpiryHudModule;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -106,6 +107,7 @@ public final class NexusClient implements ClientModInitializer {
         modules.register(new PingHudModule());
         modules.register(new PlayerCountHudModule());
         modules.register(new NetherCoordinatesHudModule());
+        modules.register(new EffectExpiryHudModule());
         modules.register(new FullbrightModule());
         modules.register(new ZoomModule());
         modules.register(new NoViewBobbingModule());
