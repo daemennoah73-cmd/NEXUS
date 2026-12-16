@@ -2,6 +2,7 @@ package dev.nexus.client.module.impl;
 
 import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
+import dev.nexus.client.module.BooleanSetting;
 import dev.nexus.client.module.NumberSetting;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
@@ -27,7 +28,7 @@ public final class ItemCooldownHudModule extends Module {
                 || client.player == null || client.gui.hud.isHidden()) return;
         ItemStack held = client.player.getMainHandItem();
         if (held.isEmpty()) return;
-        float cooldown = client.player.getCooldowns().getCooldownPercent(held.getItem(), 0.0F);
+        float cooldown = client.player.getCooldowns().getCooldownPercent(held, 0.0F);
         if (cooldown <= 0.0F) return;
         int remaining = Math.round(cooldown * 100.0F);
         String label = instance.showItemName.value() ? held.getHoverName().getString() : "ITEM";
