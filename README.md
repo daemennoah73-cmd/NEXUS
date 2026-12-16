@@ -17,15 +17,15 @@
 
 ## Current development status
 
-The project has moved beyond the original **0.2.0 scaffold**. Current work includes:
+The current development line is **0.5.7**. The project has moved beyond the original **0.2.0 scaffold**. Current work includes:
 
 - **Modular client core:** module base class, categories, registry, and an upgraded ClickGUI with a category sidebar, active-module counts, searchable module names/descriptions, animated panel reveal, hover states, and paging for large categories.
 - **Movement:** sprint, speed, flight, jumps, strafing, step and other movement experiments.
-- **Visual:** Fullbright, Zoom, FOV Lock, No View Bobbing, Coordinates HUD, Chunk Coordinates HUD, World Info HUD, Velocity HUD, Rotation HUD, Target HUD, Totem Counter, Entity ESP, Tracers, FPS Counter, Health HUD, Speed HUD, Armor HUD, Item Durability HUD, Held Items HUD, Potion Effects HUD, and Attack Cooldown HUD.
+- **Visual:** Fullbright, Zoom, FOV Lock, No View Bobbing, Entity ESP, Tracers, and a growing HUD suite covering coordinates, Nether conversion, biome, direction, world time, local clock, session time, FPS history, memory, ping, player count, reach, target details, inventory space, blocks, arrows, pearls, golden apples, armor durability, potion expiry, item cooldowns, and more.
 - **Player utilities:** client-side Admin Tools screen and command field.
 - **Build automation:** GitHub Actions compiles the mod and uploads a JAR artifact when a build succeeds.
 
-Some movement experiments are still being developed. The unfinished No Web toggle has been removed from the menu until its collision behavior is implemented. A successful build confirms compilation, not in-game compatibility with every server, shader pack, or mod.
+Some movement experiments are still being developed. No Web now applies local movement handling while inside cobwebs, but server collision rules may still apply. A successful build confirms compilation, not in-game compatibility with every server, shader pack, or mod.
 
 ## Build locally
 
