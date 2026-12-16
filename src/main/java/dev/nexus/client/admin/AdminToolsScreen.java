@@ -279,7 +279,7 @@ public final class AdminToolsScreen extends Screen {
         private final int accent, order;
         private final java.util.function.BooleanSupplier selected;
         private final AdminToolsScreen owner;
-        private float hover, reveal;
+        private float hover, reveal, selectedProgress;
 
         private AdminActionButton(int x, int y, int width, int height, String label,
                                   String detail, Runnable action, int accent, int order,
@@ -300,6 +300,8 @@ public final class AdminToolsScreen extends Screen {
             float targetReveal = Math.max(0.0F, Math.min(1.0F,
                     (tick - 2.0F - order * 1.15F) / 9.0F));
             reveal += (targetReveal - reveal) * 0.42F;
+            float targetSelected = selected.getAsBoolean() ? 1.0F : 0.0F;
+            selectedProgress += (targetSelected - selectedProgress) * 0.24F;
         }
 
         @Override
@@ -313,15 +315,15 @@ public final class AdminToolsScreen extends Screen {
                     fade(blend(0xFF3A2A50, accent, hover), reveal));
             var font = Minecraft.getInstance().font;
             boolean isSelected = selected.getAsBoolean();
-            float selectedGlow = isSelected ? 1.0F : 0.0F;
+            float selectedGlow = selectedProgress;
             graphics.outline(x, y, width, height,
                     fade(blend(0x80384B4E, (0xFF000000 | (NexusTheme.accent() & 0x00FFFFFF)),
                             Math.max(hover, selectedGlow * 0.9F)), reveal));
             if (isSelected) {
                 graphics.fill(x + 4, y + height - 3, x + width - 4, y + height - 2,
-                        fade(NexusTheme.accent(), reveal * 0.9F));
+                        fade(NexusTheme.accent(), reveal * selectedGlow * 0.9F));
                 graphics.text(font, "SELECTED", x + width - font.width("SELECTED") - 12,
-                        y + 11, fade(NexusTheme.accent(), reveal), true);
+                        y + 11, fade(NexusTheme.accent(), reveal * selectedGlow), true);
             }
 
             graphics.text(font, label, x + 14, y + 11,
