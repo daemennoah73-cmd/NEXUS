@@ -1,6 +1,7 @@
 package dev.nexus.client.admin;
 
 import dev.nexus.client.gui.NexusTheme;
+import dev.nexus.client.gui.ClickGui;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -166,6 +167,7 @@ public final class AdminToolsScreen extends Screen {
     @Override
     public void onClose() {
         if (commandField != null) commandDraft = commandField.getValue();
+        if (parent == null) ClickGui.markExternalScreenClosed();
         super.onClose();
     }
 
