@@ -85,6 +85,9 @@ import dev.nexus.client.module.impl.GoldenAppleCountHudModule;
 import dev.nexus.client.module.impl.InventoryStatusHudModule;
 import dev.nexus.client.module.impl.ShieldCooldownHudModule;
 import dev.nexus.client.module.impl.InfoHudModule;
+import dev.nexus.client.module.impl.AutoToolModule;
+import dev.nexus.client.module.impl.AutoWeaponModule;
+import dev.nexus.client.module.impl.AutoEatModule;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -100,6 +103,9 @@ public final class NexusClient implements ClientModInitializer {
         modules = new ModuleRegistry();
         modules.register(new HudModule());
         modules.register(new CombatStatusHudModule());
+        modules.register(new AutoWeaponModule());
+        modules.register(new AutoToolModule());
+        modules.register(new AutoEatModule());
         modules.register(new DirectionHudModule());
         modules.register(new WorldClockHudModule());
         modules.register(new BiomeHudModule());
@@ -304,7 +310,7 @@ public final class NexusClient implements ClientModInitializer {
         ClickGui.initialize();
 
         LOGGER.info("NEXUS {} initialized ({} modules registered).",
-                "0.5.8", modules.all().size());
+                "0.6.0", modules.all().size());
     }
 
     public static ModuleRegistry modules() {
