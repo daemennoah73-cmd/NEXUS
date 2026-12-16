@@ -315,7 +315,7 @@ public final class AdminToolsScreen extends Screen {
             float selectedGlow = isSelected ? 1.0F : 0.0F;
             graphics.outline(x, y, width, height,
                     fade(blend(0x80384B4E, (0xFF000000 | (NexusTheme.accent() & 0x00FFFFFF)),
-                            Math.max(hover, selectedGlow * 0.9F)), reveal);
+                            Math.max(hover, selectedGlow * 0.9F)), reveal));
             if (isSelected) {
                 graphics.fill(x + 4, y + height - 3, x + width - 4, y + height - 2,
                         fade(NexusTheme.accent(), reveal * 0.9F));
