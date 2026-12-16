@@ -9,10 +9,18 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 import java.util.Locale;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.world.item.Item;
 import java.util.function.Function;
 
 /** Small, configurable telemetry HUD used by distinct player-information modules. */
 public final class InfoHudModule extends Module {
+    private static final List<InfoHudModule> MODULES = new ArrayList<>();
+    static {
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("nexus", "info_hud_collection"),
+                InfoHudModule::renderAll);
+    }
     private final Function<Minecraft, String> value;
     private final NumberSetting x = addNumberSetting("X offset", "Horizontal HUD position.", 8, 0, 500, 2);
     private final NumberSetting y = addNumberSetting("Y offset", "Vertical HUD position.", 220, 0, 400, 2);
@@ -20,7 +28,19 @@ public final class InfoHudModule extends Module {
     public InfoHudModule(String name, String description, String id, Function<Minecraft, String> value) {
         super(name, description, ModuleCategory.VISUAL);
         this.value = value;
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("nexus", "info_" + id), this::render);
+        MODULES.add(this);
+    }
+
+    public static int countItem(Minecraft client, Item item) {
+        int count = client.player.getInventory().getNonEquipmentItems().stream()
+                .filter(stack -> stack.getItem() == item)
+                .mapToInt(net.minecraft.world.item.ItemStack::getCount).sum();
+        if (client.player.getOffhandItem().getItem() == item) count += client.player.getOffhandItem().getCount();
+        return count;
+    }
+
+    private static void renderAll(GuiGraphicsExtractor graphics) {
+        for (InfoHudModule module : MODULES) module.render(graphics);
     }
 
     private void render(GuiGraphicsExtractor graphics) {
