@@ -57,6 +57,17 @@ public final class AutoWeaponModule extends Module {
             }
         }
 
+        // If no axe is available for a blocking target, still equip the best sword.
+        if (bestSlot < 0 && useAxe) {
+            for (int slot = 0; slot < 9; slot++) {
+                int score = swordScore(client.player.getInventory().getItem(slot));
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestSlot = slot;
+                }
+            }
+        }
+
         if (bestSlot >= 0 && bestSlot != client.player.getInventory().getSelectedSlot()) {
             if (previousSlot < 0) previousSlot = client.player.getInventory().getSelectedSlot();
             weaponSlot = bestSlot;
