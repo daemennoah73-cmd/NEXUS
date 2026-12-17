@@ -69,16 +69,26 @@ public final class AutoEatModule extends Module {
 
     private int foodScore(ItemStack stack) {
         if (stack.isEmpty()) return -1;
-        if (preferGoldenCarrots.value() && stack.is(Items.GOLDEN_CARROT)) return 100;
+        if (stack.is(Items.GOLDEN_CARROT)) return preferGoldenCarrots.value() ? 100 : 45;
         if (stack.is(Items.COOKED_BEEF)) return 90;
         if (stack.is(Items.COOKED_PORKCHOP)) return 85;
         if (stack.is(Items.COOKED_MUTTON)) return 75;
         if (stack.is(Items.COOKED_CHICKEN)) return 70;
+        if (stack.is(Items.COOKED_RABBIT)) return 68;
+        if (stack.is(Items.COOKED_SALMON)) return 68;
+        if (stack.is(Items.COOKED_COD)) return 62;
         if (stack.is(Items.BAKED_POTATO)) return 60;
+        if (stack.is(Items.PUMPKIN_PIE)) return 55;
         if (stack.is(Items.BREAD)) return 50;
+        if (stack.is(Items.MUSHROOM_STEW) || stack.is(Items.RABBIT_STEW)
+                || stack.is(Items.BEETROOT_SOUP)) return 65;
         if (stack.is(Items.CARROT)) return 35;
-        if (stack.is(Items.APPLE)) return 30;
+        if (stack.is(Items.APPLE) || stack.is(Items.CHORUS_FRUIT)) return 30;
+        if (stack.is(Items.HONEY_BOTTLE)) return 30;
         if (stack.is(Items.GOLDEN_APPLE)) return 25;
+        if (stack.is(Items.SWEET_BERRIES) || stack.is(Items.GLOW_BERRIES)) return 20;
+        if (stack.is(Items.MELON_SLICE)) return 18;
+        if (stack.is(Items.DRIED_KELP)) return 10;
         return -1;
     }
 
