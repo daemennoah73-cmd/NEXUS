@@ -23,7 +23,7 @@ public final class InfoHudModule extends Module {
     }
     private final Function<Minecraft, String> value;
     private final NumberSetting x = addNumberSetting("X offset", "Horizontal HUD position.", 8, 0, 500, 2);
-    private final NumberSetting y = addNumberSetting("Y offset", "Vertical HUD position.", 220, 0, 400, 2);
+    private final NumberSetting y = addNumberSetting("Y offset", "Vertical HUD position.", 220 + MODULES.size() * 14.0, 0, 400, 2);
 
     public InfoHudModule(String name, String description, String id, Function<Minecraft, String> value) {
         super(name, description, ModuleCategory.VISUAL);
