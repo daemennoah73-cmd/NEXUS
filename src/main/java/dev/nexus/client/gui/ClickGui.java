@@ -577,7 +577,7 @@ public final class ClickGui {
                     addRenderableWidget(new NexusButton(left + controlWidth + 8, rowY, valueWidth, 36,
                             number.name() + "  /  " + number.displayValue(),
                             number.description() + "  ·  SCROLL TO ADJUST",
-                            () -> false, () -> {}, NexusTheme.accent(), false, false));
+                            () -> false, () -> {}, NexusTheme.accent(), false, false, number));
                     addRenderableWidget(new NexusButton(left + controlWidth + 16 + valueWidth,
                             rowY, controlWidth, 36, "+", "", () -> false, () -> {
                                 number.increase();
@@ -791,10 +791,20 @@ public final class ClickGui {
         private int ageTicks;
         private final int revealDelay;
 
+        private NumberSetting numberSetting;
+
         private NexusButton(int x, int y, int width, int height, String label, String hint,
                             BooleanSupplier active, Runnable action, int accent,
                             boolean moduleCard, boolean showStatePill) {
+            this(x, y, width, height, label, hint, active, action, accent,
+                    moduleCard, showStatePill, null);
+        }
+
+        private NexusButton(int x, int y, int width, int height, String label, String hint,
+                            BooleanSupplier active, Runnable action, int accent,
+                            boolean moduleCard, boolean showStatePill, NumberSetting numberSetting) {
             super(x, y, width, height, Component.literal(label));
+            this.numberSetting = numberSetting;
             this.label = label;
             this.hint = hint;
             this.active = active;
@@ -871,6 +881,23 @@ public final class ClickGui {
                         graphics.text(font, detail,
                                 getX() + width - font.width(detail) - 9,
                                 textY, fade(0xFFBBA6D2, reveal), true);
+                    }
+                }
+                if (numberSetting != null) {
+                    double range = numberSetting.max() - numberSetting.min();
+                    float progress = range <= 0.0 ? 1.0F
+                            : (float) ((numberSetting.value() - numberSetting.min()) / range);
+                    progress = Math.max(0.0F, Math.min(1.0F, progress));
+                    int trackLeft = getX() + 10;
+                    int trackRight = getX() + width - 10;
+                    int trackY = getY() + height - 4;
+                    graphics.fill(trackLeft, trackY, trackRight, trackY + 2,
+                            fade(0xFF493A5C, reveal));
+                    int fillRight = trackLeft + Math.round((trackRight - trackLeft) * progress);
+                    if (fillRight > trackLeft) {
+                        graphics.fillGradient(trackLeft, trackY, fillRight, trackY + 2,
+                                fade(NexusTheme.accent(), reveal),
+                                fade(NexusTheme.glow(), reveal));
                     }
                 }
             }
