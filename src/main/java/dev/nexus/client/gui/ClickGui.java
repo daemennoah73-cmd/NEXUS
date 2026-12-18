@@ -788,6 +788,7 @@ public final class ClickGui {
         private float hover;
         private float reveal;
         private float selectedProgress;
+        private float numberProgress;
         private int ageTicks;
         private final int revealDelay;
 
@@ -813,6 +814,7 @@ public final class ClickGui {
             this.moduleCard = moduleCard;
             this.showStatePill = showStatePill;
             this.selectedProgress = active.getAsBoolean() ? 1.0F : 0.0F;
+            this.numberProgress = numberSetting == null ? 0.0F : numberSettingProgress(numberSetting);
             this.revealDelay = Math.min(14, Math.max(0, (y - 80) / 22)
                     + Math.max(0, (x % 97) / 48));
         }
@@ -825,6 +827,18 @@ public final class ClickGui {
             reveal += (targetReveal - reveal) * 0.32F;
             float targetSelected = active.getAsBoolean() ? 1.0F : 0.0F;
             selectedProgress += (targetSelected - selectedProgress) * 0.22F;
+            if (numberSetting != null) {
+                float targetNumber = numberSettingProgress(numberSetting);
+                numberProgress += (targetNumber - numberProgress) * 0.24F;
+                if (Math.abs(targetNumber - numberProgress) < 0.001F) numberProgress = targetNumber;
+            }
+        }
+
+        private static float numberSettingProgress(NumberSetting setting) {
+            double range = setting.max() - setting.min();
+            if (range <= 0.0) return 1.0F;
+            return (float) Math.max(0.0, Math.min(1.0,
+                    (setting.value() - setting.min()) / range));
         }
 
         @Override
@@ -884,10 +898,7 @@ public final class ClickGui {
                     }
                 }
                 if (numberSetting != null) {
-                    double range = numberSetting.max() - numberSetting.min();
-                    float progress = range <= 0.0 ? 1.0F
-                            : (float) ((numberSetting.value() - numberSetting.min()) / range);
-                    progress = Math.max(0.0F, Math.min(1.0F, progress));
+                    float progress = numberProgress;
                     int trackLeft = getX() + 10;
                     int trackRight = getX() + width - 10;
                     int trackY = getY() + height - 4;
