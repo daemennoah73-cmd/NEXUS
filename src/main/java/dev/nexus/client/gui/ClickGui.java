@@ -575,7 +575,8 @@ public final class ClickGui {
                                 rebuildWidgets();
                             }, NexusTheme.secondary(), false, false));
                     addRenderableWidget(new NexusButton(left + controlWidth + 8, rowY, valueWidth, 36,
-                            number.name() + "  /  " + number.displayValue(), number.description(),
+                            number.name() + "  /  " + number.displayValue(),
+                            number.description() + "  ·  SCROLL TO ADJUST",
                             () -> false, () -> {}, NexusTheme.accent(), false, false));
                     addRenderableWidget(new NexusButton(left + controlWidth + 16 + valueWidth,
                             rowY, controlWidth, 36, "+", "", () -> false, () -> {
@@ -599,7 +600,8 @@ public final class ClickGui {
                                 rebuildWidgets();
                             }, NexusTheme.secondary(), false, false));
                     addRenderableWidget(new NexusButton(left + controlWidth + 8, rowY, valueWidth, 36,
-                            mode.name() + "  /  " + mode.value(), mode.description(),
+                            mode.name() + "  /  " + mode.value(),
+                            mode.description() + "  ·  SCROLL TO CHANGE",
                             () -> false, () -> {}, NexusTheme.accent(), false, false));
                     addRenderableWidget(new NexusButton(left + controlWidth + 16 + valueWidth,
                             rowY, controlWidth, 36, "›", "", () -> false, () -> {
