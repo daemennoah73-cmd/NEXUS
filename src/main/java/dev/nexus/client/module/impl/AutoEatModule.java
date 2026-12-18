@@ -18,6 +18,7 @@ public final class AutoEatModule extends Module {
     private int previousSlot = -1;
     private int foodSlot = -1;
     private boolean forcedUse;
+    private boolean manualOverride;
 
     public AutoEatModule() {
         super("Auto Eat", "Automatically eats suitable food from your hotbar when hunger gets low.", ModuleCategory.PLAYER);
@@ -28,7 +29,16 @@ public final class AutoEatModule extends Module {
         if (!isEnabled() || client.player == null || client.options == null || client.player.isCreative()
                 || client.player.isSpectator() || client.player.isDeadOrDying()
                 || client.player.getFoodData().getFoodLevel() > hungerThreshold.value()) {
+            manualOverride = false;
             stop(client);
+            return;
+        }
+
+        if (manualOverride) return;
+        if (foodSlot >= 0 && client.player.getInventory().getSelectedSlot() != foodSlot) {
+            // Respect a deliberate hotbar change instead of fighting the player's selection.
+            stop(client);
+            manualOverride = true;
             return;
         }
 
@@ -105,5 +115,8 @@ public final class AutoEatModule extends Module {
         foodSlot = -1;
     }
 
-    @Override protected void onDisable() { stop(Minecraft.getInstance()); }
+    @Override protected void onDisable() {
+        manualOverride = false;
+        stop(Minecraft.getInstance());
+    }
 }
