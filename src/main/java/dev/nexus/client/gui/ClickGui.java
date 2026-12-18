@@ -630,16 +630,41 @@ public final class ClickGui {
                 return true;
             }
             if (mouseX >= left && mouseX <= width - left
-                    && mouseY >= settingsListTop && mouseY <= settingsListBottom
-                    && module.settings().size() > visibleSettings) {
-                int maxScroll = module.settings().size() - visibleSettings;
-                int next = Math.max(0, Math.min(maxScroll,
-                        scrollOffset - (int) Math.signum(verticalAmount)));
-                if (next != scrollOffset) {
-                    scrollOffset = next;
-                    rebuildWidgets();
+                    && mouseY >= settingsListTop && mouseY <= settingsListBottom) {
+                int settingIndex = scrollOffset
+                        + Math.max(0, (int) (mouseY - settingsListTop) / 50);
+                if (settingIndex < module.settings().size()) {
+                    int rowTop = settingsListTop + (settingIndex - scrollOffset) * 50;
+                    if (mouseY >= rowTop && mouseY <= rowTop + 36) {
+                        Setting setting = module.settings().get(settingIndex);
+                        if (setting instanceof NumberSetting number) {
+                            if (verticalAmount > 0) number.increase();
+                            else if (verticalAmount < 0) number.decrease();
+                            else return true;
+                            SettingsManager.save(NexusClient.modules());
+                            rebuildWidgets();
+                            return true;
+                        }
+                        if (setting instanceof ModeSetting mode) {
+                            if (verticalAmount > 0) mode.next();
+                            else if (verticalAmount < 0) mode.previous();
+                            else return true;
+                            SettingsManager.save(NexusClient.modules());
+                            rebuildWidgets();
+                            return true;
+                        }
+                    }
                 }
-                return true;
+                if (module.settings().size() > visibleSettings) {
+                    int maxScroll = module.settings().size() - visibleSettings;
+                    int next = Math.max(0, Math.min(maxScroll,
+                            scrollOffset - (int) Math.signum(verticalAmount)));
+                    if (next != scrollOffset) {
+                        scrollOffset = next;
+                        rebuildWidgets();
+                    }
+                    return true;
+                }
             }
             return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
         }
