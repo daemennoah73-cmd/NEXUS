@@ -52,9 +52,12 @@ public final class AutoToolModule extends Module {
         }
         if (manualOverride) return;
 
-        int bestSafeSlot = -1;
-        float bestSafeSpeed = -1.0F;
-        int bestAnySlot = client.player.getInventory().getSelectedSlot();
+        int selectedSlot = client.player.getInventory().getSelectedSlot();
+        int bestSafeSlot = protectDurability.value()
+                && !hasSafeDurability(client.player.getInventory().getItem(selectedSlot)) ? -1 : selectedSlot;
+        float bestSafeSpeed = bestSafeSlot >= 0
+                ? client.player.getInventory().getItem(bestSafeSlot).getDestroySpeed(state) : -1.0F;
+        int bestAnySlot = selectedSlot;
         float bestAnySpeed = client.player.getInventory().getItem(bestAnySlot).getDestroySpeed(state);
 
         for (int slot = 0; slot < 9; slot++) {
@@ -65,7 +68,7 @@ public final class AutoToolModule extends Module {
                 bestAnySlot = slot;
             }
 
-            if (protectDurability.value() && !hasSafeDurability(stack)) continue;
+            if (protectDurability.value() && (!hasSafeDurability(stack) || speed <= 1.0F)) continue;
             if (speed > bestSafeSpeed + 0.001F) {
                 bestSafeSpeed = speed;
                 bestSafeSlot = slot;
