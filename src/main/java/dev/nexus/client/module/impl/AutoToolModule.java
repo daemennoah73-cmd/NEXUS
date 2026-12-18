@@ -3,8 +3,10 @@ package dev.nexus.client.module.impl;
 import dev.nexus.client.module.BooleanSetting;
 import dev.nexus.client.module.Module;
 import dev.nexus.client.module.ModuleCategory;
+import dev.nexus.client.module.NumberSetting;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
@@ -13,13 +15,17 @@ public final class AutoToolModule extends Module {
             "Restore slot", "Return to the previous hotbar slot when you stop mining.", true);
     private final BooleanSetting requireAttack = addBooleanSetting(
             "Require attack", "Only select a tool while the attack button is held.", true);
+    private final BooleanSetting protectDurability = addBooleanSetting(
+            "Protect durability", "Prefer tools with more remaining durability when possible.", true);
+    private final NumberSetting minimumDurability = addNumberSetting(
+            "Minimum durability", "Avoid tools at or below this remaining durability percentage.", 12, 1, 50, 1);
 
     private int previousSlot = -1;
     private int toolSlot = -1;
     private boolean manualOverride;
 
     public AutoToolModule() {
-        super("Auto Tool", "Selects the strongest suitable hotbar tool for the block under your crosshair.", ModuleCategory.PLAYER);
+        super("Auto Tool", "Selects the strongest suitable hotbar tool while avoiding nearly broken tools.", ModuleCategory.PLAYER);
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 
@@ -46,22 +52,41 @@ public final class AutoToolModule extends Module {
         }
         if (manualOverride) return;
 
-        int bestSlot = client.player.getInventory().getSelectedSlot();
-        float bestSpeed = client.player.getInventory().getItem(bestSlot).getDestroySpeed(state);
+        int bestSafeSlot = -1;
+        float bestSafeSpeed = -1.0F;
+        int bestAnySlot = client.player.getInventory().getSelectedSlot();
+        float bestAnySpeed = client.player.getInventory().getItem(bestAnySlot).getDestroySpeed(state);
+
         for (int slot = 0; slot < 9; slot++) {
-            float speed = client.player.getInventory().getItem(slot).getDestroySpeed(state);
-            if (speed > bestSpeed + 0.001F) {
-                bestSpeed = speed;
-                bestSlot = slot;
+            ItemStack stack = client.player.getInventory().getItem(slot);
+            float speed = stack.getDestroySpeed(state);
+            if (speed > bestAnySpeed + 0.001F) {
+                bestAnySpeed = speed;
+                bestAnySlot = slot;
+            }
+
+            if (protectDurability.value() && !hasSafeDurability(stack)) continue;
+            if (speed > bestSafeSpeed + 0.001F) {
+                bestSafeSpeed = speed;
+                bestSafeSlot = slot;
             }
         }
 
+        // If every candidate is near breaking, use the fastest available tool rather than no tool.
+        int bestSlot = bestSafeSlot >= 0 ? bestSafeSlot : bestAnySlot;
         int selected = client.player.getInventory().getSelectedSlot();
         if (bestSlot != selected) {
             if (previousSlot < 0) previousSlot = selected;
             toolSlot = bestSlot;
             client.player.getInventory().setSelectedSlot(bestSlot);
         }
+    }
+
+    private boolean hasSafeDurability(ItemStack stack) {
+        if (!stack.isDamageableItem()) return true;
+        int remaining = stack.getMaxDamage() - stack.getDamageValue();
+        double percent = remaining * 100.0 / stack.getMaxDamage();
+        return percent > minimumDurability.value();
     }
 
     private void restore() {
